@@ -71,7 +71,7 @@ namespace LokataAdministrative2.Pages.UserPage
 
             declinedRequirements.ForEach(e => userReq.Requirements.Add(e));
             await userRequirement.PutRequest(userReq, token);
-            await notificationClient.PostRequest(notif, null!);
+            await notificationClient.PostRequest(notif, token);
 
             await Swal.FireAsync(new SweetAlertOptions
             {

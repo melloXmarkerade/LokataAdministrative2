@@ -43,7 +43,7 @@ namespace LokataAdministrative2.Pages.AdminPage
 
         private async Task UpdateImpoundedArea()
         {
-            user = await userClient.GetRequestById(Vehicle.LicenseNo!, null!);
+            user = await userClient.GetRequestById(Vehicle.LicenseNo!, token);
             var notif = new NotificationDto
             {
                 Email = user!.Email!,
@@ -53,7 +53,7 @@ namespace LokataAdministrative2.Pages.AdminPage
             var selectedArea = impoundingAreas.Find(e => e.ImpoundingArea == ImpoundingAreaSelected);
             Vehicle.Location = selectedArea;
 
-            await Task.WhenAll(notificationClient.PostRequest(notif, null!), vehicleImpoundedClient.PutRequest(Vehicle, token), 
+            await Task.WhenAll(notificationClient.PostRequest(notif, token), vehicleImpoundedClient.PutRequest(Vehicle, token), 
                 Swal.FireAsync(new SweetAlertOptions
                 {
                     Title = "Updated Area Success.",
@@ -96,7 +96,7 @@ namespace LokataAdministrative2.Pages.AdminPage
                 return;
             }
 
-            user = await userClient.GetRequestById(Vehicle.LicenseNo!, null!);
+            user = await userClient.GetRequestById(Vehicle.LicenseNo!, token);
             citation = await citationClient.GetByTctNo(Vehicle.TctNo!, token);
             Vehicle.IsImpounded = false;
             citation.IsSettled = true;
@@ -108,7 +108,7 @@ namespace LokataAdministrative2.Pages.AdminPage
                 Message = $"Your vehicle with a plate no. {Vehicle.PlateNo} has been claimed."
             };
 
-            await Task.WhenAll(notificationClient.PostRequest(notif, null!), citationClient.PutRequest(citation, token));
+            await Task.WhenAll(notificationClient.PostRequest(notif, token), citationClient.PutRequest(citation, token));
             await Task.Delay(2000);
             await vehicleImpoundedClient.PutRequest(Vehicle, token);
 

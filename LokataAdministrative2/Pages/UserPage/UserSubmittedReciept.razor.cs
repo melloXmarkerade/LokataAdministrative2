@@ -99,7 +99,7 @@ namespace LokataAdministrative2.Pages.UserPage
 
             CheckFileUrl(userRec);
             await CheckCitationReceiptIsImpounded();
-            await Task.WhenAll(userReceipt.PutRequest(userRec, token), notificationClient.PostRequest(notif, null!));
+            await Task.WhenAll(userReceipt.PutRequest(userRec, token), notificationClient.PostRequest(notif, token));
 
             await Swal.FireAsync(new SweetAlertOptions
             {

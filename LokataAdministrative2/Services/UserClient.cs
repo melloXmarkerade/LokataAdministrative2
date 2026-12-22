@@ -14,7 +14,7 @@ namespace LokataAdministrative2.Services
 
         public void AuthenticateToken(string token)
         {
-            throw new NotImplementedException();
+            userClient.DefaultRequestHeaders.Authorization = new("Bearer", token);
         }
 
         public Task DeleteRequest(string id, string token)
@@ -29,6 +29,7 @@ namespace LokataAdministrative2.Services
 
         public async Task<UserDto?> GetRequestById(string licenseId, string token)
         {
+            AuthenticateToken(token);
             var response = await userClient.GetAsync($"api/user/licenseno/{licenseId}");
             if (!response.IsSuccessStatusCode)
                 return null;
