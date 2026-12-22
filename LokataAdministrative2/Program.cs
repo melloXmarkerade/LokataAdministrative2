@@ -15,7 +15,7 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 builder.Services.AddSyncfusionBlazor();
 builder.Services.AddSweetAlert2();
 
-builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("https://www.lokatamanagement.com") });
+builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("https://impoundment-api-235529148324.asia-southeast1.run.app") });
  
 builder.Services.AddOptions();
 builder.Services.AddAuthorizationCore();

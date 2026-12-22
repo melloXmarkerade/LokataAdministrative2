@@ -6,7 +6,6 @@ namespace LokataAdministrative2.Services
     public interface IVehicleClient : IClient<VehicleDto> 
     {
         Task<List<VehicleDto>> GetAllVehicleInfo(string licenseNo);
-        Task<bool> CheckTctNoHasImpoundVehicle(string tctNo);
     }
 
     public class VehicleClient : IVehicleClient
@@ -27,7 +26,8 @@ namespace LokataAdministrative2.Services
         public async Task PutRequest(VehicleDto dto, string token)
         {
             AuthenticateToken(token);
-            await vehicleClient.PutAsJsonAsync($"api/Vehicle/{dto.Id}", dto);
+            var response = await vehicleClient.PutAsJsonAsync($"api/Vehicle/{dto.Id}", dto);
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task DeleteRequest(string id, string token)
@@ -68,15 +68,6 @@ namespace LokataAdministrative2.Services
                 return null!;
 
             return await response.Content.ReadFromJsonAsync<List<VehicleDto>>();
-        }
-
-        public async Task<bool> CheckTctNoHasImpoundVehicle(string tctNo)
-        {
-            var response = await vehicleClient.GetAsync($"api/Vehicle/tctno/{tctNo}");
-            if (!response.IsSuccessStatusCode)
-                return false;
-
-            return await response.Content.ReadFromJsonAsync<bool>();
         }
     }
 }

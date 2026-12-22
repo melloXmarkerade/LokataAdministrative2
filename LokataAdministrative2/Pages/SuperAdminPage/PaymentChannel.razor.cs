@@ -12,7 +12,7 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
 
         protected override async Task OnInitializedAsync()
         {
-            PaymentChannels = await paymentClient.GetAllRequest(null!);
+            PaymentChannels = await paymentClient.GetAllRequest(await tokenProvider.GetTokenAsync());
         }
 
         private void AddPaymentChannel()

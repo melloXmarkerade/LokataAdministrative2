@@ -13,7 +13,7 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
 
         protected override async Task OnInitializedAsync()
         {
-            RequirementList = await requirementClient.GetAllRequest(null!);
+            RequirementList = await requirementClient.GetAllRequest(await tokenProvider.GetTokenAsync());
         }
 
         private void AddRequirement()

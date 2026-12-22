@@ -31,7 +31,22 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
         private async Task AprroveAccount()
         {
             Account.IsApproved = true;
-            await adminClient.PutRequest(Account, await tokenProvider.GetTokenAsync());
+
+            try
+            {
+                await adminClient.PutRequest(Account, await tokenProvider.GetTokenAsync());
+            }
+            catch (HttpRequestException)
+            {
+                Account.IsApproved = false;
+                await Swal.FireAsync(new SweetAlertOptions
+                {
+                    Title = "Not approved. Please sign in again and retry.",
+                    Icon = SweetAlertIcon.Error
+                });
+
+                return;
+            }
 
             var success = await Swal.FireAsync(new SweetAlertOptions
             {

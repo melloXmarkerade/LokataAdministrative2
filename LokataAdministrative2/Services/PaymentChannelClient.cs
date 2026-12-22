@@ -17,26 +17,30 @@ namespace LokataAdministrative2.Services
 
         public void AuthenticateToken(string token)
         {
-            throw new NotImplementedException();
+            paymentClient.DefaultRequestHeaders.Authorization = new("Bearer", token);
         }
 
         public async Task PostRequest(PaymentChannelDto dto, string token)
         {
+            AuthenticateToken(token);
             await paymentClient.PostAsJsonAsync("api/paymentchannel", dto);
         }
 
         public async Task PutRequest(PaymentChannelDto dto, string token)
         {
+            AuthenticateToken(token);
             await paymentClient.PutAsJsonAsync($"api/paymentchannel/{dto.Id}", dto);
         }
 
         public async Task DeleteRequest(string id, string token)
         {
+            AuthenticateToken(token);
             await paymentClient.DeleteAsync($"api/paymentchannel/{id}");
         }
 
         public async Task<PaymentChannelDto?> GetRequestById(string id, string token)
         {
+            AuthenticateToken(token);
             var response = await paymentClient.GetAsync($"api/paymentchannel/{id}");
             if (!response.IsSuccessStatusCode)
                 return null;
@@ -46,6 +50,7 @@ namespace LokataAdministrative2.Services
 
         public async Task<List<PaymentChannelDto>> GetAllRequest(string token)
         {
+            AuthenticateToken(token);
             var response = await paymentClient.GetAsync($"api/paymentchannel");
             if (!response.IsSuccessStatusCode)
                 return null;

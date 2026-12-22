@@ -1,19 +1,18 @@
-﻿using CurrieTechnologies.Razor.SweetAlert2;
+using CurrieTechnologies.Razor.SweetAlert2;
 using LokataAdministrative2.Models;
 using LokataAdministrative2.Models.Users;
+using LokataAdministrative2.Services.Review;
 
 namespace LokataAdministrative2.Pages.UserPage
 {
     public partial class SubmittedRequirements
     {
         private List<UserRequirement> Requirements { get; set; } = new();
-        private UserRequirement? Requirement { get; set; } = new();
+        private UserRequirement Requirement { get; set; } = new();
         private string InputText { get; set; } = string.Empty;
         private bool ReqPopup { get; set; } = false;
 
         string token = string.Empty;
-        readonly List<FileRequirement> approvedRequirements = new();
-        readonly List<FileRequirement> declinedRequirements = new();
 
         protected override async Task OnInitializedAsync()
         {
@@ -23,55 +22,51 @@ namespace LokataAdministrative2.Pages.UserPage
 
         private void ViewRequirement(UserRequirement req)
         {
-            Requirement = req;
+            InputText = string.Empty;
+            Requirement = DocumentReview.Copy(req);
             ReqPopup = true;
         }
 
-        void ApproveRequirement(FileRequirement req)
-        {
-            approvedRequirements.Add(req);
-            req.IsApproved = true;
-        }
+        static void ApproveRequirement(FileRequirement req) => req.IsApproved = true;
 
-        void DeclineRequirement(FileRequirement req)
-        {
-            declinedRequirements.Add(req);
-            req.IsDeclined = true;
-        }
+        static void DeclineRequirement(FileRequirement req) => req.IsDeclined = true;
 
         public async Task SendNotification()
         {
-            if (approvedRequirements.Count == 0)
+            if (!DocumentReview.CanSend(Requirement))
             {
                 await Swal.FireAsync(new SweetAlertOptions
                 {
                     Title = "Required to Approve or Decline Requirements",
-                    Text = "Need to approve the requirements before sending a notifications.",
+                    Text = "Approve or decline the requirements before sending a notification.",
                     Icon = SweetAlertIcon.Info
                 });
 
                 return;
             }
 
-            var notif = new NotificationDto
-            {
-                Email = Requirement!.Email!,
-                Message = InputText
-            };
+            token = await tokenProvider.GetTokenAsync();
 
-            var userReq = new UserRequirement
+            try
             {
-                Id = Requirement.Id,
-                Email = Requirement.Email,
-                LicenseNo = Requirement!.LicenseNo,
-                Requirements = approvedRequirements,
-                DateSubmitted = Requirement.DateSubmitted,
-                TctNo = Requirement.TctNo
-            };
+                await userRequirement.PutRequest(Requirement, token);
+            }
+            catch (HttpRequestException)
+            {
+                await Swal.FireAsync(new SweetAlertOptions
+                {
+                    Title = "Not saved. Please sign in again and retry.",
+                    Icon = SweetAlertIcon.Error
+                });
 
-            declinedRequirements.ForEach(e => userReq.Requirements.Add(e));
-            await userRequirement.PutRequest(userReq, token);
-            await notificationClient.PostRequest(notif, null!);
+                return;
+            }
+
+            await notificationClient.PostRequest(new NotificationDto { Email = Requirement.Email, Message = InputText }, token);
+
+            var index = Requirements.FindIndex(r => r.Id == Requirement.Id);
+            if (index >= 0)
+                Requirements[index] = Requirement;
 
             await Swal.FireAsync(new SweetAlertOptions
             {
@@ -82,21 +77,9 @@ namespace LokataAdministrative2.Pages.UserPage
             ReqPopup = false;
         }
 
-        static bool IsApproved(FileRequirement req) 
-        {
-            if (req.IsApproved)
-                return true;
-            else
-                return false;
-        }
+        static bool IsApproved(FileRequirement req) => req.IsApproved;
 
-        static bool IsDeclined(FileRequirement req)
-        {
-            if (req.IsDeclined)
-                return true;
-            else
-                return false;
-        }
+        static bool IsDeclined(FileRequirement req) => req.IsDeclined;
 
         private static string GetStatus(FileRequirement req)
         {
@@ -108,10 +91,6 @@ namespace LokataAdministrative2.Pages.UserPage
                 return "Pending";
         }
 
-        private void ReqCloseDialog()
-        {
-            Requirement = null;
-            ReqPopup = false;
-        }
+        private void ReqCloseDialog() => ReqPopup = false;
     }
 }

@@ -16,7 +16,7 @@ namespace LokataAdministrative2.Services
 
         public void AuthenticateToken(string token)
         {
-            throw new NotImplementedException();
+            notificationClient.DefaultRequestHeaders.Authorization = new("Bearer", token);
         }
 
         public Task DeleteRequest(string id, string token)
@@ -36,6 +36,7 @@ namespace LokataAdministrative2.Services
 
         public async Task PostRequest(NotificationDto dto, string token)
         {
+            AuthenticateToken(token);
             await notificationClient.PostAsJsonAsync("api/notifications", dto);
         }
 

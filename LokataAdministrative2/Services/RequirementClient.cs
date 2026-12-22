@@ -17,26 +17,30 @@ namespace LokataAdministrative2.Services
 
         public void AuthenticateToken(string token)
         {
-            throw new NotImplementedException();
+            requirementClient.DefaultRequestHeaders.Authorization = new("Bearer", token);
         }
 
         public async Task PostRequest(Requirement dto, string token)
         {
+            AuthenticateToken(token);
             await requirementClient.PostAsJsonAsync("api/requirement", dto);
         }
 
         public async Task PutRequest(Requirement dto, string token)
         {
+            AuthenticateToken(token);
             await requirementClient.PutAsJsonAsync($"api/requirement/{dto.Id}", dto);
         }
 
         public async Task DeleteRequest(string id, string token)
         {
+            AuthenticateToken(token);
             await requirementClient.DeleteAsync($"api/requirement/{id}");
         }
 
         public async Task<Requirement?> GetRequestById(string id, string token)
         {
+            AuthenticateToken(token);
             var response = await requirementClient.GetAsync($"api/requirement/{id}");
             if (!response.IsSuccessStatusCode)
                 return null;
@@ -46,6 +50,7 @@ namespace LokataAdministrative2.Services
 
         public async Task<List<Requirement>> GetAllRequest(string token)
         {
+            AuthenticateToken(token);
             var response = await requirementClient.GetAsync($"api/requirement");
             if (!response.IsSuccessStatusCode)
                 return null;
