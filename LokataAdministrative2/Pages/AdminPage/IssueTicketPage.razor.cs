@@ -103,7 +103,7 @@ namespace LokataAdministrative2.Pages.AdminPage
             await citationClient.PostRequest(citation, token);
             await Swal.FireAsync(new SweetAlertOptions
             {
-                Title = "Record Success",
+                Title = "Ticket recorded",
                 Icon = SweetAlertIcon.Success
             });
             navigation.NavigateTo("/issuedticket");
@@ -257,7 +257,7 @@ namespace LokataAdministrative2.Pages.AdminPage
             {
                 await Swal.FireAsync(new SweetAlertOptions
                 {
-                    Title = "Add Violation",
+                    Title = "Add at least one violation",
                     Icon = SweetAlertIcon.Info
                 });
 
@@ -308,7 +308,7 @@ namespace LokataAdministrative2.Pages.AdminPage
             {
                 await Swal.FireAsync(new SweetAlertOptions
                 {
-                    Title = "Tct No. is existed",
+                    Title = "This TCT No. is already recorded",
                     Icon = SweetAlertIcon.Info
                 });
 

@@ -2,28 +2,28 @@
 @attribute [Authorize(Roles = "SuperAdmin")]
 @inject SweetAlertService Swal
 
-<PageHeader Title="Towing Rates">
-    <button type="button" class="btn btn-primary" @onclick="AddTowingRate"><Icon Name="plus" /> Add Towing Rate</button>
+<PageHeader Title="Towing rates">
+    <button type="button" class="btn btn-primary" @onclick="AddTowingRate"><Icon Name="plus" /> Add towing rate</button>
 </PageHeader>
 <div class="table-card">
 <table class="table table-hover">
     <thead>
         <tr>
-            <th>No.</th>
-            <th>Load Vehicle</th>
-            <th>Fee</th>
-            <th>Actions</th>
+            <th class="no">No.</th>
+            <th>Vehicle load</th>
+            <th class="num">Fee</th>
+            <th class="actions">Actions</th>
         </tr>
     </thead>
     <tbody>
         @foreach (var towing in towingRates)
         {
             <tr>
-                <td>@(towingRates.IndexOf(towing) + 1)</td>
+                <td class="no">@(towingRates.IndexOf(towing) + 1)</td>
                 <td>@towing.VehicleType</td>
-                <td>₱@towing.Fee</td>
-                <td>
-                    <button type="button" class="btn btn-icon" title="View" aria-label="View" @onclick="(() => ViewTowingRate(towing))"><Icon Name="eye" /></button>
+                <td class="num">₱@towing.Fee.ToString("N2")</td>
+                <td class="actions">
+                    <button type="button" class="btn btn-row" @onclick="(() => ViewTowingRate(towing))">View</button>
                 </td>
             </tr>
         }
@@ -39,13 +39,13 @@
             <div class="modal-dialog modal-md modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">Towing Rate Details</h5>
+                        <h5 class="modal-title">Towing rate details</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @onclick=CloseViewTowingRate></button>
                     </div>
                     <div class="modal-body">
                         <div class="row">
                             <div class="col-md mb-3">
-                                <label class="form-label">Load Vehicle</label>
+                                <label class="form-label">Vehicle load</label>
                                 <InputText class="form-control" @bind-Value="TowingRate!.VehicleType"></InputText>
                                 <ValidationMessage For="@(() => TowingRate.VehicleType)"></ValidationMessage>
                             </div>
@@ -61,12 +61,12 @@
                     <div class="modal-footer">
                         @if (IsSaveRate)
                         {
-                            <button type="submit" class="btn btn-primary">Save Rate</button>
+                            <button type="submit" class="btn btn-primary">Save rate</button>
                         }
                         else
                         {
-                            <button type="button" class="btn btn-primary" @onclick=@(async ()=> await UpdateTowingRate())>Update Rate</button>
-                            <button type="button" class="btn btn-danger" @onclick="@(async()=> await DeleteTowingRate())">Delete Rate</button>
+                            <button type="button" class="btn btn-primary" @onclick=@(async ()=> await UpdateTowingRate())>Update rate</button>
+                            <button type="button" class="btn btn-danger" @onclick="@(async()=> await DeleteTowingRate())">Delete rate</button>
                         }
                     </div>
                 </div>

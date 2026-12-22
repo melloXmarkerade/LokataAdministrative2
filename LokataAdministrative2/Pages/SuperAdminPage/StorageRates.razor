@@ -2,28 +2,28 @@
 @attribute [Authorize(Roles = "SuperAdmin")]
 @inject SweetAlertService Swal
 
-<PageHeader Title="Storage Rates">
-    <button type="button" class="btn btn-primary" @onclick="AddStorageRate"><Icon Name="plus" /> Add Storage Rate</button>
+<PageHeader Title="Storage rates">
+    <button type="button" class="btn btn-primary" @onclick="AddStorageRate"><Icon Name="plus" /> Add storage rate</button>
 </PageHeader>
 <div class="table-card">
 <table class="table table-hover">
     <thead>
         <tr>
-            <th>No.</th>
-            <th>Vehicle Type</th>
-            <th>Fee</th>
-            <th>Actions</th>
+            <th class="no">No.</th>
+            <th>Vehicle type</th>
+            <th class="num">Fee</th>
+            <th class="actions">Actions</th>
         </tr>
     </thead>
     <tbody>
         @foreach (var storage in storageRates)
         {
             <tr>
-                <td>@(storageRates.IndexOf(storage) + 1)</td>
+                <td class="no">@(storageRates.IndexOf(storage) + 1)</td>
                 <td>@storage.VehicleType</td>
-                <td>₱@storage.Fee</td>
-                <td>
-                    <button type="button" class="btn btn-icon" title="View" aria-label="View" @onclick="(() => ViewStorageRate(storage))"><Icon Name="eye" /></button>
+                <td class="num">₱@storage.Fee.ToString("N2")</td>
+                <td class="actions">
+                    <button type="button" class="btn btn-row" @onclick="(() => ViewStorageRate(storage))">View</button>
                 </td>
             </tr>
         }
@@ -39,13 +39,13 @@
             <div class="modal-dialog modal-md modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">Storage Rate Details</h5>
+                        <h5 class="modal-title">Storage rate details</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @onclick=CloseViewStorageRate></button>
                     </div>
                     <div class="modal-body">
                         <div class="row">
                             <div class="col-md mb-3">
-                                <label class="form-label">Vehicle Type</label>
+                                <label class="form-label">Vehicle type</label>
                                 <InputText class="form-control" @bind-Value="StorageRate!.VehicleType"></InputText>
                                 <ValidationMessage For="@(() => StorageRate.VehicleType)"></ValidationMessage>
                             </div>
@@ -61,12 +61,12 @@
                     <div class="modal-footer">
                         @if (IsSaveRate)
                         {
-                            <button type="submit" class="btn btn-primary">Save Rate</button>
+                            <button type="submit" class="btn btn-primary">Save rate</button>
                         }
                         else
                         {
-                            <button type="button" class="btn btn-primary" @onclick=@(async ()=> await UpdateStorageRate())>Update Rate</button>
-                            <button type="button" class="btn btn-danger" @onclick="@(async()=> await DeleteStorageRate())">Delete Rate</button>
+                            <button type="button" class="btn btn-primary" @onclick=@(async ()=> await UpdateStorageRate())>Update rate</button>
+                            <button type="button" class="btn btn-danger" @onclick="@(async()=> await DeleteStorageRate())">Delete rate</button>
                         }
                     </div>
                 </div>

@@ -56,7 +56,7 @@ namespace LokataAdministrative2.Pages.UserPage
             {
                 await Swal.FireAsync(new SweetAlertOptions
                 {
-                    Title = "Receipt Info",
+                    Title = "This receipt can't be approved yet",
                     Text = message,
                     Icon = SweetAlertIcon.Info
                 });
@@ -80,7 +80,7 @@ namespace LokataAdministrative2.Pages.UserPage
             {
                 await Swal.FireAsync(new SweetAlertOptions
                 {
-                    Title = "Required to approve or decline receipt",
+                    Title = "The receipt is not reviewed yet",
                     Icon = SweetAlertIcon.Info
                 });
 
@@ -118,7 +118,7 @@ namespace LokataAdministrative2.Pages.UserPage
 
             await Swal.FireAsync(new SweetAlertOptions
             {
-                Title = "Send Success",
+                Title = "Review sent",
                 Icon = SweetAlertIcon.Success
             });
 

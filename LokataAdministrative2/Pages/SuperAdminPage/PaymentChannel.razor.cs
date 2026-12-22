@@ -31,7 +31,7 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
 
             await Swal.FireAsync(new SweetAlertOptions
             {
-                Title = "Save Success",
+                Title = "Changes saved",
                 Icon = SweetAlertIcon.Success
             });
 
@@ -45,7 +45,7 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
 
             await Swal.FireAsync(new SweetAlertOptions
             {
-                Title = "Update Success",
+                Title = "Changes saved",
                 Icon = SweetAlertIcon.Success
             });
 
@@ -57,7 +57,7 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
             var delete = await Swal.FireAsync(new SweetAlertOptions
             {
                 Icon = SweetAlertIcon.Warning,
-                Title = "Do you want to delete area?",
+                Title = "Delete this payment channel?",
                 ShowDenyButton = true,
                 ConfirmButtonText = "Delete",
                 DenyButtonText = "Cancel"

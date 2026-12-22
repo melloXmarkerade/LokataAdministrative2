@@ -1,0 +1,13 @@
+@* A plate number drawn as a small licence plate. *@
+@if (string.IsNullOrWhiteSpace(Number))
+{
+    <span class="muted">–</span>
+}
+else
+{
+    <span class="plate">@Number</span>
+}
+
+@code {
+    [Parameter, EditorRequired] public string? Number { get; set; }
+}

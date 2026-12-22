@@ -50,7 +50,7 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
 
             var success = await Swal.FireAsync(new SweetAlertOptions
             {
-                Title = "Approved Success",
+                Title = "Account approved",
                 Icon = SweetAlertIcon.Success
             });
 

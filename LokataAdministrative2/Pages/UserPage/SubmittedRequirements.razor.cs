@@ -37,7 +37,7 @@ namespace LokataAdministrative2.Pages.UserPage
             {
                 await Swal.FireAsync(new SweetAlertOptions
                 {
-                    Title = "Required to Approve or Decline Requirements",
+                    Title = "Approve or decline a requirement first",
                     Text = "Approve or decline the requirements before sending a notification.",
                     Icon = SweetAlertIcon.Info
                 });
@@ -70,7 +70,7 @@ namespace LokataAdministrative2.Pages.UserPage
 
             await Swal.FireAsync(new SweetAlertOptions
             {
-                Title = "Send Success",
+                Title = "Review sent",
                 Icon = SweetAlertIcon.Success
             });
 

@@ -4,6 +4,7 @@ using LokataAdministrative2.Models;
 using LokataAdministrative2.Models.Citation;
 using LokataAdministrative2.Pages.SuperAdminPage;
 using LokataAdministrative2.Services.Review;
+using LokataAdministrative2.Services.Tickets;
 using Microsoft.AspNetCore.Components;
 
 namespace LokataAdministrative2.Pages.AdminPage
@@ -51,6 +52,14 @@ namespace LokataAdministrative2.Pages.AdminPage
         PaymentSummaryDto? paymentSummary;
         ViolationDto? violationTemp = new();
 
+        // While editing, the address lives in the drop-downs until it is saved.
+        private string DriverAddress => Popup
+            ? TicketSummary.Join(", ", BarangaySelectedOption == "0" ? null : BarangaySelectedOption, CitySelectedOption, ProvinceSelectedOption)
+            : TicketSummary.Join(", ", Citation?.Address?.Barangay, Citation?.Address?.City, Citation?.Address?.Province);
+
+        private string VehicleText => TicketSummary.Join(" ",
+            Citation?.VehicleDescription?.Color, Citation?.VehicleDescription?.Make, Citation?.VehicleDescription?.Model);
+
         private void ShowViolationPopup() => ViolationPopup = true;
         private void ClosePaymentSummary() => PaymentSummaryPopup = false;
         private void CloseViewCitationPopup() => ViewCitationPopup = false;
@@ -88,10 +97,8 @@ namespace LokataAdministrative2.Pages.AdminPage
 
         private void LicenseTypeChecked()
         {
-            if (Citation!.LicenseType == nameof(LicenseType.Professional))
-                SelectProfessional = true;
-            else
-                SelectNonProfessional = true;
+            SelectProfessional = Citation!.LicenseType == nameof(LicenseType.Professional);
+            SelectNonProfessional = !SelectProfessional;
         }
 
         private void SelectedLicenseType(ChangeEventArgs e)
@@ -105,7 +112,7 @@ namespace LokataAdministrative2.Pages.AdminPage
             var delete = await Swal.FireAsync(new SweetAlertOptions
             {
                 Icon = SweetAlertIcon.Warning,
-                Title = "Do you want to delete citation",
+                Title = "Delete this ticket?",
                 ShowDenyButton = true,
                 ConfirmButtonText = "Delete",
                 DenyButtonText = "Cancel"
@@ -123,7 +130,7 @@ namespace LokataAdministrative2.Pages.AdminPage
         {
             if(citation is not null)
             {
-                Citation = citation;
+                Citation = TicketSummary.FillMissingParts(citation);
                 SelectVehicle = Citation!.ItemConfiscated!.Contains("Motor Vehicle");
                 SelectLicense = Citation!.ItemConfiscated!.Contains("Driver's License");
                 LicenseTypeChecked();
@@ -135,7 +142,7 @@ namespace LokataAdministrative2.Pages.AdminPage
         {
             if (citation is not null)
             {
-                Citation = citation;
+                Citation = TicketSummary.FillMissingParts(citation);
                 SelectVehicle = citation!.ItemConfiscated!.Contains("Motor Vehicle");
                 SelectLicense = citation!.ItemConfiscated!.Contains("Driver's License");
                 LicenseTypeChecked();
@@ -325,7 +332,7 @@ namespace LokataAdministrative2.Pages.AdminPage
 
             await Swal.FireAsync(new SweetAlertOptions
             {
-                Title = "Update Success",
+                Title = "Changes saved",
                 Icon = SweetAlertIcon.Success
             });
 

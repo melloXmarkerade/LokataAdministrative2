@@ -1,28 +1,28 @@
 ﻿@page "/approvedaccounts"
 @attribute [Authorize(Roles = "SuperAdmin")]
 
-<PageHeader Title="Approved Accounts" />
+<PageHeader Title="Approved accounts" />
 
 <SearchBar Items="Accounts" OnSearch="UpdateFilteredApproved" />
 <div class="table-card">
 <table class="table table-hover">
     <thead>
         <tr>
-            <th>No.</th>
+            <th class="no">No.</th>
             <th>Name</th>
-            <th>Date Created</th>
-            <th>Actions</th>
+            <th>Date created</th>
+            <th class="actions">Actions</th>
         </tr>
     </thead>
     <tbody>
         @foreach (var req in FilteredAccounts)
         {
             <tr>
-                <td>@(Accounts.IndexOf(req) + 1)</td>
+                <td class="no">@(Accounts.IndexOf(req) + 1)</td>
                 <td>@req.FirstName @req.LastName</td>
                 <td>@req.DateCreated</td>
-                <td>
-                    <button type="button" class="btn btn-icon" title="View" aria-label="View" @onclick="(() => ViewAccount(req))"><Icon Name="eye" /></button>
+                <td class="actions">
+                    <button type="button" class="btn btn-row" @onclick="(() => ViewAccount(req))">View</button>
                 </td>
             </tr>
         }
@@ -35,21 +35,21 @@
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Account Details</h5>
+                    <h5 class="modal-title">Account details</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @onclick=AccountCloseDialog></button>
                 </div>
                 <div class="modal-body">
                     <div class="row">
                         <div class="col-md-4 mb-3">
-                            <TextLabelComponent Label="First Name" Value="@Account.FirstName" />
+                            <TextLabelComponent Label="First name" Value="@Account.FirstName" />
                         </div>
                         <div class="col-md-4 mb-3">
-                            <TextLabelComponent Label="Last Name" Value="@Account.LastName" />
+                            <TextLabelComponent Label="Last name" Value="@Account.LastName" />
                         </div>
                     </div>
                     <div class="row">
                         <div class="col-md-4 mb-3">
-                            <TextLabelComponent Label="Government Id" Value="@Account.GovernmentId" />
+                            <TextLabelComponent Label="Government ID" Value="@Account.GovernmentId" />
                         </div>
                         <div class="col-md-4 mb-3">
                             <TextLabelComponent Label="Username" Value="@Account.Username" />

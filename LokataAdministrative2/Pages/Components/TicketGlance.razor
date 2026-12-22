@@ -1,0 +1,25 @@
+@* The facts that identify a ticket, shown above its collapsible details. *@
+@using LokataAdministrative2.Services.Tickets
+
+<div class="glance">
+    <Plate Number="@Ticket.VehicleDescription?.PlateNo" />
+    <div class="glance-who">
+        <strong>@TicketSummary.Join(" ", Ticket.FirstName, Ticket.LastName)</strong>
+        <span>Recorded @Ticket.DateRecord</span>
+    </div>
+    <div class="glance-fine">
+        <strong>₱@TicketSummary.TotalFine(Ticket.Violations).ToString("N2")</strong>
+        <span>@Count</span>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public CitationDto Ticket { get; set; } = new();
+
+    private string Count => (Ticket.Violations?.Count ?? 0) switch
+    {
+        0 => "No violations",
+        1 => "1 violation",
+        var count => $"{count} violations"
+    };
+}

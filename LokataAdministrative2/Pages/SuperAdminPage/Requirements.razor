@@ -2,28 +2,28 @@
 @attribute [Authorize(Roles = "SuperAdmin")]
 @inject SweetAlertService Swal
 
-<PageHeader Title="List of Requirements">
-    <button type="button" class="btn btn-primary" @onclick="AddRequirement"><Icon Name="plus" /> Add Requirements</button>
+<PageHeader Title="Requirements">
+    <button type="button" class="btn btn-primary" @onclick="AddRequirement"><Icon Name="plus" /> Add requirement</button>
 </PageHeader>
 <div class="table-card">
 <table class="table table-hover">
     <thead>
         <tr>
-            <th>No.</th>
+            <th class="no">No.</th>
             <th>Name</th>
             <th>Description</th>
-            <th>Actions</th>
+            <th class="actions">Actions</th>
         </tr>
     </thead>
     <tbody>
         @foreach (var req in RequirementList!)
         {
             <tr>
-                <td>@(RequirementList.IndexOf(req) + 1)</td>
+                <td class="no">@(RequirementList.IndexOf(req) + 1)</td>
                 <td>@req.Name</td>
                 <td>@req.Description</td>
-                <td>
-                    <button type="button" class="btn btn-icon" title="View" aria-label="View" @onclick="(() => ViewRequirement(req))"><Icon Name="eye" /></button>
+                <td class="actions">
+                    <button type="button" class="btn btn-row" @onclick="(() => ViewRequirement(req))">View</button>
                 </td>
             </tr>
         }
@@ -39,7 +39,7 @@
             <div class="modal-dialog modal-md modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">Requirement Details</h5>
+                        <h5 class="modal-title">Requirement details</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @onclick=CloseViewRequirement></button>
                     </div>
                     <div class="modal-body">
@@ -52,7 +52,7 @@
                         </div>
                         <div class="row">
                             <div class="col-md mb-3">
-                                <label class="form-label">Description (Optional)</label>
+                                <label class="form-label">Description (optional)</label>
                                 <textarea class="form-control" @bind="Requirement!.Description"></textarea>
                             </div>
                         </div>
@@ -60,14 +60,14 @@
                             <div class="col-md mb-3">
                                 <div class="form-check">
                                     <input class="form-check-input" type="checkbox" checked="@Requirement.IsForVehicleOwner" @onchange="SelectedForVehicleOwner" id="forVehicleOwner">
-                                    <label class="form-check-label" for="forVehicleOwner">For Vehicle Owner</label>
+                                    <label class="form-check-label" for="forVehicleOwner">For vehicle owners</label>
                                 </div>
                             </div>
 
                             <div class="col-md mb-3">
                                 <div class="form-check">
                                     <input class="form-check-input" type="checkbox" checked="@Requirement.IsForCompanyVehicle" @onchange="SelectedForCompanyVehicle" id="forCompanyVehicle">
-                                    <label class="form-check-label" for="forCompanyVehicle">For Company Vehicle</label>
+                                    <label class="form-check-label" for="forCompanyVehicle">For company vehicles</label>
                                 </div>
                             </div>
                         </div>
@@ -75,12 +75,12 @@
                     <div class="modal-footer">
                         @if (IsSaveRequirement)
                         {
-                            <button type="submit" class="btn btn-primary">Save Requirement</button>
+                            <button type="submit" class="btn btn-primary">Save requirement</button>
                         }
                         else
                         {
-                            <button type="button" class="btn btn-primary" @onclick=@(async ()=> await UpdateRequirement())>Update Requirement</button>
-                            <button type="button" class="btn btn-danger" @onclick="@(async()=> await DeleteRequirement())">Delete Requirement</button>
+                            <button type="button" class="btn btn-primary" @onclick=@(async ()=> await UpdateRequirement())>Update requirement</button>
+                            <button type="button" class="btn btn-danger" @onclick="@(async()=> await DeleteRequirement())">Delete requirement</button>
                         }
                     </div>
                 </div>

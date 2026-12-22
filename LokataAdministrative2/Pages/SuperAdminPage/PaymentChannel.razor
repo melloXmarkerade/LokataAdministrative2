@@ -3,30 +3,30 @@
 @inject SweetAlertService Swal
 
 
-<PageHeader Title="Payment Channels">
-    <button type="button" class="btn btn-primary" @onclick="AddPaymentChannel"><Icon Name="plus" /> Add Payment Channels</button>
+<PageHeader Title="Payment channels">
+    <button type="button" class="btn btn-primary" @onclick="AddPaymentChannel"><Icon Name="plus" /> Add payment channel</button>
 </PageHeader>
 <div class="table-card">
 <table class="table table-hover">
     <thead>
         <tr>
-            <th>No.</th>
-            <th>Account Name</th>
+            <th class="no">No.</th>
+            <th>Account name</th>
             <th>Account No.</th>
-            <th>Bank Name</th>
-            <th>Actions</th>
+            <th>Bank name</th>
+            <th class="actions">Actions</th>
         </tr>
     </thead>
     <tbody>
         @foreach (var cha in PaymentChannels)
         {
             <tr>
-                <td>@(PaymentChannels.IndexOf(cha) + 1)</td>
+                <td class="no">@(PaymentChannels.IndexOf(cha) + 1)</td>
                 <td>@cha.AccountName</td>
                 <td>@cha.AccountNo</td>
                 <td>@cha.BankName</td>
-                <td>
-                    <button type="button" class="btn btn-icon" title="View" aria-label="View" @onclick="(() => ViewChannel(cha))"><Icon Name="eye" /></button>
+                <td class="actions">
+                    <button type="button" class="btn btn-row" @onclick="(() => ViewChannel(cha))">View</button>
                 </td>
             </tr>
         }
@@ -42,13 +42,13 @@
             <div class="modal-dialog modal-md modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">Payment Channel Details</h5>
+                        <h5 class="modal-title">Payment channel details</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @onclick=CloseViewChannel></button>
                     </div>
                     <div class="modal-body">
                         <div class="row">
                             <div class="col-md mb-3">
-                                <label class="form-label">Account Name</label>
+                                <label class="form-label">Account name</label>
                                 <InputText class="form-control" @bind-Value="Channel!.AccountName"></InputText>
                                 <ValidationMessage For="@(() => Channel!.AccountName)"></ValidationMessage>
                             </div>
@@ -62,7 +62,7 @@
                         </div>
                         <div class="row">
                             <div class="col-md mb-3">
-                                <label class="form-label">Bank Name</label>
+                                <label class="form-label">Bank name</label>
                                 <InputText class="form-control" @bind-Value="Channel!.BankName"></InputText>
                                 <ValidationMessage For="@(() => Channel!.BankName)"></ValidationMessage>
                             </div>
@@ -71,12 +71,12 @@
                     <div class="modal-footer">
                         @if (IsSaveChannel)
                         {
-                            <button type="submit" class="btn btn-primary">Save Channel</button>
+                            <button type="submit" class="btn btn-primary">Save channel</button>
                         }
                         else
                         {
-                            <button type="button" class="btn btn-primary" @onclick=@(async ()=> await UpdateChannel())>Update Channel</button>
-                            <button type="button" class="btn btn-danger" @onclick="@(async()=> await DeleteChannel())">Delete Channel</button>
+                            <button type="button" class="btn btn-primary" @onclick=@(async ()=> await UpdateChannel())>Update channel</button>
+                            <button type="button" class="btn btn-danger" @onclick="@(async()=> await DeleteChannel())">Delete channel</button>
                         }
                     </div>
                 </div>

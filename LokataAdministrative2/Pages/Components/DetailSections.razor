@@ -1,0 +1,30 @@
+@* Holds a list of DetailSection rows and the button that opens or closes all of them. *@
+<div class="detail-top">
+    <h4>Details</h4>
+    <button type="button" class="btn-link" @onclick="ToggleAll">@(AllOpen ? "Collapse all" : "Expand all")</button>
+</div>
+<div class="detail-list">
+    <CascadingValue Value="this" IsFixed="true">
+        @ChildContent
+    </CascadingValue>
+</div>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private readonly List<DetailSection> sections = new();
+
+    private bool AllOpen => sections.Count > 0 && sections.All(section => section.IsOpen);
+
+    internal void Add(DetailSection section) => sections.Add(section);
+
+    internal void Remove(DetailSection section) => sections.Remove(section);
+
+    internal void SectionToggled() => StateHasChanged();
+
+    private void ToggleAll()
+    {
+        var open = !AllOpen;
+        sections.ForEach(section => section.SetOpen(open));
+    }
+}

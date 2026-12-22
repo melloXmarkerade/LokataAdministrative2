@@ -47,7 +47,7 @@ namespace LokataAdministrative2.Pages.AdminPage
             {
                 await Swal.FireAsync(new SweetAlertOptions
                 {
-                    Title = "Select an impounding area first.",
+                    Title = "Select an impounding area first",
                     Icon = SweetAlertIcon.Info
                 });
 
@@ -70,7 +70,7 @@ namespace LokataAdministrative2.Pages.AdminPage
 
             await Swal.FireAsync(new SweetAlertOptions
             {
-                Title = "Updated Area Success.",
+                Title = "Impounding area updated",
                 Icon = SweetAlertIcon.Success
             });
 
@@ -89,7 +89,7 @@ namespace LokataAdministrative2.Pages.AdminPage
             {
                 await Swal.FireAsync(new SweetAlertOptions
                 {
-                    Title = "Need to Submit the Payment Receipt First.",
+                    Title = "The driver has not submitted a payment receipt yet",
                     Icon = SweetAlertIcon.Info
                 });
 
@@ -100,7 +100,7 @@ namespace LokataAdministrative2.Pages.AdminPage
             {
                 await Swal.FireAsync(new SweetAlertOptions
                 {
-                    Title = "Validate and Approved Receipt First",
+                    Title = "Approve the payment receipt first",
                     Icon = SweetAlertIcon.Info
                 });
 
@@ -123,7 +123,7 @@ namespace LokataAdministrative2.Pages.AdminPage
 
             await Swal.FireAsync(new SweetAlertOptions
             {
-                Title = "Vehicle has claimed.",
+                Title = "Vehicle marked as claimed",
                 Icon = SweetAlertIcon.Success
             });
 

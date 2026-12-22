@@ -1,11 +1,12 @@
 ﻿@page "/issuedTicket"
 @attribute [Authorize(Roles = "SuperAdmin, Admin")]
+@using LokataAdministrative2.Services.Tickets
 @inject ICitationClient citationClient;
 @inject SweetAlertService Swal;
 
-<PageHeader Title="Traffic Citation Tickets">
+<PageHeader Title="Traffic citation tickets">
     <AuthorizeView Roles="Admin">
-        <button type="button" class="btn btn-primary" @onclick="TicketIssuePage"><Icon Name="plus" /> Record Ticket</button>
+        <button type="button" class="btn btn-primary" @onclick="TicketIssuePage"><Icon Name="plus" /> Record ticket</button>
     </AuthorizeView>
 </PageHeader>
 
@@ -22,12 +23,12 @@ else
         <table class="table table-hover">
             <thead>
                 <tr>
-                    <th>No.</th>
+                    <th class="no">No.</th>
                     <th>TCT No.</th>
                     <th>License No.</th>
-                    <th>Date Recorded</th>
+                    <th>Date recorded</th>
                     <th>Status</th>
-                    <th>Actions</th>
+                    <th class="actions">Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -36,18 +37,18 @@ else
                     @foreach (var item in filteredTickets)
                     {
                         <tr>
-                            <td>@(filteredTickets.IndexOf(item) + 1)</td>
+                            <td class="no">@(filteredTickets.IndexOf(item) + 1)</td>
                             <td>@item.TctNo</td>
                             <td>@item.LicenseNo</td>
                             <td>@item.DateRecord</td>
                             <td><StatusBadge Status="@(item.IsSettled ? "Settled" : "Unsettled")" /></td>
-                            <td>
+                            <td class="actions">
                                 <AuthorizeView Roles="Admin">
-                                    <button type="button" class="btn btn-icon" title="Edit" aria-label="Edit" @onclick="(async () => await EditTicket(item))"><Icon Name="pencil" /></button>
-                                    <button type="button" class="btn btn-icon btn-icon-danger" title="Delete" aria-label="Delete" @onclick="(()=> DeleteCitation(item.Id!))"><Icon Name="trash" /></button>
+                                    <button type="button" class="btn btn-row" @onclick="(async () => await EditTicket(item))">Edit</button>
+                                    <button type="button" class="btn btn-row btn-row-danger" @onclick="(()=> DeleteCitation(item.Id!))">Delete</button>
                                 </AuthorizeView>
                                 <AuthorizeView Roles="SuperAdmin">
-                                    <button type="button" class="btn btn-icon" title="View" aria-label="View" @onclick="(() => ViewTicket(item))"><Icon Name="eye" /></button>
+                                    <button type="button" class="btn btn-row" @onclick="(() => ViewTicket(item))">View</button>
                                 </AuthorizeView>
                             </td>
                         </tr>
@@ -65,345 +66,347 @@ else
                 <div class="modal-dialog-scrollable modal-lg modal-dialog">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title">Update Citation</h5>
+                            <h5 class="modal-title">Edit ticket @Citation!.TctNo <StatusBadge Status="@(Citation!.IsSettled ? "Settled" : "Unsettled")" /></h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @onclick=ClosePopup></button>
                         </div>
                         <div class="modal-body">
-                            <div class="row mb-3">
-                                <div class="col-md-7">
-                                    <label class="form-label">TCT No.</label>
-                                    <InputText class="form-control" style="width:200px" @bind-Value="Citation!.TctNo" required></InputText>
-                                    <ValidationMessage For="@(() => Citation!.TctNo)"></ValidationMessage>
-                                </div>
-                                <div class="col-md-5">
-                                    <label class="form-label">Date Record</label>
-                                    <InputText type="date" class="form-control" @bind-Value="Citation.DateRecord" required></InputText>
-                                    <ValidationMessage For="@(() => Citation.DateRecord)"></ValidationMessage>
-                                </div>
-                            </div>
-
-                            <h4>I. Driver's Name</h4>
-                            <div class="container mb-3">
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <label class="form-label">Last name</label>
-                                        <InputText class="form-control" @bind-Value="Citation.LastName" DisplayName="Last Name" required></InputText>
-                                        <ValidationMessage For="@(() => Citation.LastName)"></ValidationMessage>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label">First name</label>
-                                        <InputText class="form-control" @bind-Value="Citation.FirstName" DisplayName="First Name" required></InputText>
-                                        <ValidationMessage For="@(() => Citation.FirstName)"></ValidationMessage>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label">Middle name</label>
-                                        <InputText class="form-control" @bind-Value="Citation.MiddleName" DisplayName="Middle Name" required></InputText>
-                                        <ValidationMessage For="@(() => Citation.MiddleName)"></ValidationMessage>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <h4>Address</h4>
-                            <div class="container mb-3">
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <label class="form-label">Province</label>
-                                        <InputSelect ValueExpression="@(() => ProvinceSelectedOption)"
-                                                     Value="ProvinceSelectedOption" class="form-select" ValueChanged="@((string value) => ProvinceOnValueChanged(value))">
-                                            @foreach (var item in Provinces)
-                                            {
-                                                <option value="@item.Province">@item.Province</option>
-                                            }
-                                        </InputSelect>
-                                    </div>
-                                    <div class="col-md-4">
-                                            <label class="form-label">City</label>
-                                        <InputSelect ValueExpression="@(() => CitySelectedOption)" 
-                                                     Value="CitySelectedOption" class="form-select" ValueChanged="@((string value) => CityOnValueChanged(value))">
-                                            <option value="0">-- Select City --</option>
-                                            @foreach (var item in Cities)
-                                            {
-                                                <option value="@item.City">@item.City</option>
-                                            }
-                                        </InputSelect>
-                                    </div>
-                                    <div class="col-md-4">
-                                            <label class="form-label">Barangay</label>
-                                            <InputSelect ValueExpression="@(() => BarangaySelectedOption)" 
-                                                         Value="BarangaySelectedOption" class="form-select" ValueChanged="@((string value) => BarangayOnValueChanged(value))">
-                                                <option value="0">-- Select Barangay --</option>
-                                                @foreach (var item in Barangays)
-                                                {
-                                                    <option value="@item.Barangay">@item.Barangay</option>
-                                                }
-                                        </InputSelect>
-                                    </div>
-                                </div>
-                            </div>
-                            <hr/>
-                            <h4>II. License/Permit No.</h4>
-                            <div class="container mb-3">
-                                <div class="row">
-                                    <div class="col-sm-4">
-                                        <label class="form-label">License No.</label>
-                                        <InputText class="form-control" @bind-Value="Citation.LicenseNo" DisplayName="License No" required></InputText>
-                                        <ValidationMessage For="@(() => Citation.LicenseNo)"></ValidationMessage>
-                                    </div>
-                                    <div class="col-sm-4">
-                                        <label class="form-label">License Type:</label>
-                                        <div class="form-check form-check-inline">
-                                            <input class="form-check-input" type="radio" name="licenseType" id="Professional-License" 
-                                                   value="Professional" checked="@SelectProfessional" @onchange="SelectedLicenseType">
-                                            <label class="form-check-label" for="Professional-License">Professional</label>
+                            <TicketGlance Ticket="Citation!" />
+                            <DetailSections>
+                                <DetailSection Title="Ticket" Summary="@(TicketSummary.Join(" · ", Citation!.TctNo, Citation.DateRecord))">
+                                    <div class="row">
+                                        <div class="col-md-7">
+                                            <label class="form-label">TCT No.</label>
+                                            <InputText class="form-control" @bind-Value="Citation!.TctNo" required></InputText>
+                                            <ValidationMessage For="@(() => Citation!.TctNo)"></ValidationMessage>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <label class="form-label">Date recorded</label>
+                                            <InputText type="date" class="form-control" @bind-Value="Citation.DateRecord" required></InputText>
+                                            <ValidationMessage For="@(() => Citation.DateRecord)"></ValidationMessage>
                                         </div>
                                     </div>
-                                    <div class="col-sm">
-                                        <label class="form-label invisible">License Type:</label>
-                                        <div class="form-check form-check-inline">
-                                            <input class="form-check-input" type="radio" name="licenseType" id="Non-Professional-License"
-                                                    value="Non-Professional" checked="@SelectNonProfessional" @onchange="SelectedLicenseType">
-                                            <label class="form-check-label" for="Non-Professional-License">Non-Professional</label>
+                                </DetailSection>
+                                <DetailSection Title="Driver" Summary="@(DriverAddress)">
+                                    <div class="container mb-3">
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <label class="form-label">Last name</label>
+                                                <InputText class="form-control" @bind-Value="Citation.LastName" DisplayName="Last Name" required></InputText>
+                                                <ValidationMessage For="@(() => Citation.LastName)"></ValidationMessage>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label">First name</label>
+                                                <InputText class="form-control" @bind-Value="Citation.FirstName" DisplayName="First Name" required></InputText>
+                                                <ValidationMessage For="@(() => Citation.FirstName)"></ValidationMessage>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label">Middle name</label>
+                                                <InputText class="form-control" @bind-Value="Citation.MiddleName" DisplayName="Middle Name" required></InputText>
+                                                <ValidationMessage For="@(() => Citation.MiddleName)"></ValidationMessage>
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                            </div>
-                            <hr/>
-                            <h4>III. Motor Vehicle Description</h4>
-                            <div class="container mb-3">
-                                <div class="row">
-                                    <div class="col">
-                                        <label class="form-label">Plate No.</label>
-                                        <InputText class="form-control" @bind-Value="Citation.VehicleDescription!.PlateNo" required></InputText>
-                                        <ValidationMessage For="@(() => Citation.VehicleDescription!.PlateNo)"></ValidationMessage>
+                                    <div class="container">
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <label class="form-label">Province</label>
+                                                <InputSelect ValueExpression="@(() => ProvinceSelectedOption)"
+                                                             Value="ProvinceSelectedOption" class="form-select" ValueChanged="@((string value) => ProvinceOnValueChanged(value))">
+                                                    @foreach (var item in Provinces)
+                                                    {
+                                                        <option value="@item.Province">@item.Province</option>
+                                                    }
+                                                </InputSelect>
+                                            </div>
+                                            <div class="col-md-4">
+                                                    <label class="form-label">City</label>
+                                                <InputSelect ValueExpression="@(() => CitySelectedOption)" 
+                                                             Value="CitySelectedOption" class="form-select" ValueChanged="@((string value) => CityOnValueChanged(value))">
+                                                    <option value="0">Select a city</option>
+                                                    @foreach (var item in Cities)
+                                                    {
+                                                        <option value="@item.City">@item.City</option>
+                                                    }
+                                                </InputSelect>
+                                            </div>
+                                            <div class="col-md-4">
+                                                    <label class="form-label">Barangay</label>
+                                                    <InputSelect ValueExpression="@(() => BarangaySelectedOption)" 
+                                                                 Value="BarangaySelectedOption" class="form-select" ValueChanged="@((string value) => BarangayOnValueChanged(value))">
+                                                        <option value="0">Select a barangay</option>
+                                                        @foreach (var item in Barangays)
+                                                        {
+                                                            <option value="@item.Barangay">@item.Barangay</option>
+                                                        }
+                                                </InputSelect>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div class="col">
-                                        <label class="form-label">Color</label>
-                                        <InputText class="form-control" @bind-Value="Citation.VehicleDescription!.Color" required></InputText>
-                                        <ValidationMessage For="@(() => Citation.VehicleDescription!.Color)"></ValidationMessage>
-                                    </div>
-                                    <div class="col">
-                                        <label class="form-label">Make</label>
-                                        <InputText class="form-control" @bind-Value="Citation.VehicleDescription!.Make" required></InputText>
-                                        <ValidationMessage For="@(() => Citation.VehicleDescription!.Make)"></ValidationMessage>
-                                    </div>
-                                    <div class="col">
-                                        <label class="form-label">Model</label>
-                                        <InputText class="form-control" @bind-Value="Citation.VehicleDescription!.Model" required></InputText>
-                                        <ValidationMessage For="@(() => Citation.VehicleDescription!.Model)"></ValidationMessage>
-                                    </div>
-                                </div>
-                            </div>
-                            <hr />
-                            <h4>IV. Place of Apprehension</h4>
-                            <div class="container mb-3">
-                                <div class="row">
-                                    <div class="col">
-                                        <label class="form-label">Street</label>
-                                        <InputText class="form-control" @bind-Value="Citation.PlaceApprehended!.Street" required></InputText>
-                                        <ValidationMessage For="@(() => Citation.PlaceApprehended!.Street)"></ValidationMessage>
-                                    </div>
-                                    <div class="col">
-                                        <label class="form-label">Barangay</label>
-                                        <InputText class="form-control" @bind-Value="Citation.PlaceApprehended!.Barangay" required></InputText>
-                                        <ValidationMessage For="@(() => Citation.PlaceApprehended!.Barangay)"></ValidationMessage>
-                                    </div>
-                                    <div class="col">
-                                        <label class="form-label">Date</label>
-                                        <InputText type="date" class="form-control" @bind-Value="Citation.PlaceApprehended!.Date" required></InputText>
-                                        <ValidationMessage For="@(() => Citation.PlaceApprehended!.Date)"></ValidationMessage>
-                                    </div>
-                                    <div class="col">
-                                        <label class="form-label">Time</label>
-                                        <InputText type="time" class="form-control" @bind-Value="Citation.PlaceApprehended!.Time" required></InputText>
-                                        <ValidationMessage For="@(() => Citation.PlaceApprehended!.Time)"></ValidationMessage>
-                                    </div>
-                                </div>
-                            </div>
-                            <hr />
-                            <h4>V. Violation(s)</h4>
-                            <div class="container mb-3">
-                                <table class="table table-hover table-sm">
-                                    <thead>
-                                        <tr>
-                                            <th>No.</th>
-                                            <th>Category</th>
-                                            <th>Name</th>
-                                            <th>Offense</th>
-                                            <th>Fine</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @if (Citation.Violations != null)
-                                        {
-                                            @foreach (var item in Citation.Violations)
-                                            {
-                                                <tr>
-                                                    <td>@(Citation.Violations.IndexOf(item) + 1)</td>
-                                                    <td>@item.Category</td>
-                                                    <td>@item.Name</td>
-                                                    <td>@item.Offense</td>
-                                                    <td>@item.Fine</td>
-                                                </tr>
-                                            }
-                                        }
-                                    </tbody>
-                                </table>
-
-                                <!-- Button trigger modal -->
-                                @if(!Citation.IsSettled)
-                                {
-                                    <button type="button" @onclick="ShowViolationPopup" class="btn btn-primary"> Add Violation</button>
-                                }
-                                @if (ViolationPopup)
-                                {
-                                    <div class="modal" tabindex="-1" style="display:block">
-                                        <div class="modal-dialog modal-lg modal-dialog-centered">
-                                            <div class="modal-content">
-                                                <div class="modal-header">
-                                                    <h5 class="modal-title">Add Violation</h5>
-                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @onclick=ViolationCloseDialog></button>
+                                </DetailSection>
+                                <DetailSection Title="License" Summary="@(TicketSummary.Join(" · ", Citation!.LicenseNo, TicketSummary.LicenseType(Citation.LicenseType)))">
+                                    <div class="container">
+                                        <div class="row">
+                                            <div class="col-sm-4">
+                                                <label class="form-label">License No.</label>
+                                                <InputText class="form-control" @bind-Value="Citation.LicenseNo" DisplayName="License No" required></InputText>
+                                                <ValidationMessage For="@(() => Citation.LicenseNo)"></ValidationMessage>
+                                            </div>
+                                            <div class="col-sm-8">
+                                                <span class="form-label">License type</span>
+                                                <div class="radio-row">
+                                                <div class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="radio" name="licenseType" id="Professional-License" 
+                                                           value="Professional" checked="@SelectProfessional" @onchange="SelectedLicenseType">
+                                                    <label class="form-check-label" for="Professional-License">Professional</label>
                                                 </div>
-                                                <div class="modal-body">
-                                                    <div class="row">
-                                                        <div class="col-md-4 mb-3">
-                                                            <label class="form-label">Category</label>
-                                                            <select class="form-select" @onchange="ViolationCategoryClicked">
-                                                                <option value="0">-- Select Category --</option>
-                                                                @foreach (var item in Categories)
-                                                                {
-                                                                    <option value="@item.Category">@item.Category</option>
-                                                                }
-                                                            </select>
-                                                        </div>
-
-                                                        <div class="col-md-4 mb-3">
-                                                            <label class="form-label">Name</label>
-                                                            <select class="form-select" @onchange="ViolationClicked">
-                                                                <option value="0">-- Select Name --</option>
-                                                                @foreach (var item in Violations)
-                                                                {
-                                                                    <option value="@item.Name">@item.Name</option>
-                                                                }
-                                                            </select>
-                                                        </div>
-
-                                                        <div class="col-md-4 mb-3">
-                                                            <label class="form-label">Offense</label>
-                                                            <select class="form-select" @onchange="ViolationFeeClicked">
-                                                                <option value="">-- Select Offense --</option>
-                                                                <option value="1 + @violationTemp!.ViolationFees!.FirstOffense">1st Offense: @violationTemp!.ViolationFees!.FirstOffense</option>
-                                                                <option value="2 + @violationTemp!.ViolationFees!.SecondOffense">2nd Offense: @violationTemp!.ViolationFees!.SecondOffense</option>
-                                                                <option value="3 + @violationTemp!.ViolationFees!.ThirdOffense">3rd Offense: @violationTemp!.ViolationFees!.ThirdOffense</option>
-                                                            </select>
-                                                        </div>
-                                                    </div>
+                                                <div class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="radio" name="licenseType" id="Non-Professional-License"
+                                                            value="Non-Professional" checked="@SelectNonProfessional" @onchange="SelectedLicenseType">
+                                                    <label class="form-check-label" for="Non-Professional-License">Non-Professional</label>
                                                 </div>
-                                                <div class="modal-footer">
-                                                    <button type="button" class="btn btn-light" data-bs-dismiss="modal" @onclick=ViolationCloseDialog>Discard Changes</button>
-                                                    <button type="button" class="btn btn-primary" @onclick=@(()=>SaveViolations())>Save changes</button>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                }
-                            </div>
-                            <hr/>
-                            <h4>VI. Item(s) Confiscated</h4>
-                            <div class="container mb-3">
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <div class="form-check">
-                                            <input class="form-check-input" type="checkbox" checked="@SelectLicense" @onchange="SelectedLicense" id="driverLicense">
-                                            <label class="form-check-label" for="driverLicense">Driver's License</label>
+                                </DetailSection>
+                                <DetailSection Title="Vehicle" Summary="@(VehicleText)">
+                                    <div class="container">
+                                        <div class="row">
+                                            <div class="col">
+                                                <label class="form-label">Plate No.</label>
+                                                <InputText class="form-control plate-input" @bind-Value="Citation.VehicleDescription!.PlateNo" required></InputText>
+                                                <ValidationMessage For="@(() => Citation.VehicleDescription!.PlateNo)"></ValidationMessage>
+                                            </div>
+                                            <div class="col">
+                                                <label class="form-label">Color</label>
+                                                <InputText class="form-control" @bind-Value="Citation.VehicleDescription!.Color" required></InputText>
+                                                <ValidationMessage For="@(() => Citation.VehicleDescription!.Color)"></ValidationMessage>
+                                            </div>
+                                            <div class="col">
+                                                <label class="form-label">Make</label>
+                                                <InputText class="form-control" @bind-Value="Citation.VehicleDescription!.Make" required></InputText>
+                                                <ValidationMessage For="@(() => Citation.VehicleDescription!.Make)"></ValidationMessage>
+                                            </div>
+                                            <div class="col">
+                                                <label class="form-label">Model</label>
+                                                <InputText class="form-control" @bind-Value="Citation.VehicleDescription!.Model" required></InputText>
+                                                <ValidationMessage For="@(() => Citation.VehicleDescription!.Model)"></ValidationMessage>
+                                            </div>
                                         </div>
                                     </div>
-                                    <div class="col-md-4">
-                                        <div class="form-check">
-                                            <input class="form-check-input" type="checkbox" checked="@SelectVehicle" @onchange="SelectedVehicle" id="motorVehicle">
-                                            @if (PaymentSummaryPopup)
-                                            {
-                                                <div class="modal" tabindex="-1" style="display:block">
-                                                    <div class="modal-dialog modal-lg modal-dialog-centered">
-                                                        <div class="modal-content">
-                                                            <div class="modal-header">
-                                                                <h5 class="modal-title">Add Storage/Towing Rates</h5>
-                                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @onclick=ClosePaymentSummary></button>
-                                                            </div>
-                                                            <div class="modal-body">
-                                                                <div class="row">
-                                                                    <div class="col-md-4 mb-3">
-                                                                        <label class="form-label">Storage Rate</label>
-                                                                        <select class="form-select" @onchange="StorageRateClicked">
-                                                                            <option value="0">-- Select Vehicle Type --</option>
-                                                                            @foreach (var item in storages)
-                                                                            {
-                                                                                <option value="@item.Id">@item.VehicleType</option>
-                                                                            }
-                                                                        </select>
-                                                                    </div>
+                                </DetailSection>
+                                <DetailSection Title="Place" Summary="@(TicketSummary.Join(", ", Citation!.PlaceApprehended!.Street, Citation.PlaceApprehended.Barangay))">
+                                    <div class="container">
+                                        <div class="row">
+                                            <div class="col">
+                                                <label class="form-label">Street</label>
+                                                <InputText class="form-control" @bind-Value="Citation.PlaceApprehended!.Street" required></InputText>
+                                                <ValidationMessage For="@(() => Citation.PlaceApprehended!.Street)"></ValidationMessage>
+                                            </div>
+                                            <div class="col">
+                                                <label class="form-label">Barangay</label>
+                                                <InputText class="form-control" @bind-Value="Citation.PlaceApprehended!.Barangay" required></InputText>
+                                                <ValidationMessage For="@(() => Citation.PlaceApprehended!.Barangay)"></ValidationMessage>
+                                            </div>
+                                            <div class="col">
+                                                <label class="form-label">Date</label>
+                                                <InputText type="date" class="form-control" @bind-Value="Citation.PlaceApprehended!.Date" required></InputText>
+                                                <ValidationMessage For="@(() => Citation.PlaceApprehended!.Date)"></ValidationMessage>
+                                            </div>
+                                            <div class="col">
+                                                <label class="form-label">Time</label>
+                                                <InputText type="time" class="form-control" @bind-Value="Citation.PlaceApprehended!.Time" required></InputText>
+                                                <ValidationMessage For="@(() => Citation.PlaceApprehended!.Time)"></ValidationMessage>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </DetailSection>
+                                <DetailSection Title="Violations" Summary="@(TicketSummary.Violations(Citation!.Violations))">
+                                    <div class="container">
+                                        <table class="table table-hover table-sm">
+                                            <thead>
+                                                <tr>
+                                                    <th class="no">No.</th>
+                                                    <th>Category</th>
+                                                    <th>Name</th>
+                                                    <th>Offense</th>
+                                                    <th class="num">Fine</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @if (Citation.Violations != null)
+                                                {
+                                                    @foreach (var item in Citation.Violations)
+                                                    {
+                                                        <tr>
+                                                            <td class="no">@(Citation.Violations.IndexOf(item) + 1)</td>
+                                                            <td>@item.Category</td>
+                                                            <td>@item.Name</td>
+                                                            <td>@item.Offense</td>
+                                                            <td class="num">₱@item.Fine.ToString("N2")</td>
+                                                        </tr>
+                                                    }
+                                                }
+                                            </tbody>
+                                        </table>
 
-                                                                    <div class="col-md-4 mb-3">
-                                                                        <label class="form-label">Towing Rate</label>
-                                                                        <select class="form-select" @onchange="TowingRateClicked">
-                                                                            <option value="0">-- Select Load of Vehicle --</option>
-                                                                            @foreach (var item in towings)
-                                                                            {
-                                                                                <option value="@item.Id">@item.VehicleType</option>
-                                                                            }
-                                                                        </select>
-                                                                    </div>
+                                        <!-- Button trigger modal -->
+                                        @if(!Citation.IsSettled)
+                                        {
+                                            <button type="button" @onclick="ShowViolationPopup" class="btn btn-light">Add violation</button>
+                                        }
+                                        @if (ViolationPopup)
+                                        {
+                                            <div class="modal" tabindex="-1" style="display:block">
+                                                <div class="modal-dialog modal-lg modal-dialog-centered">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title">Add violation</h5>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @onclick=ViolationCloseDialog></button>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            <div class="row">
+                                                                <div class="col-md-4 mb-3">
+                                                                    <label class="form-label">Category</label>
+                                                                    <select class="form-select" @onchange="ViolationCategoryClicked">
+                                                                        <option value="0">Select a category</option>
+                                                                        @foreach (var item in Categories)
+                                                                        {
+                                                                            <option value="@item.Category">@item.Category</option>
+                                                                        }
+                                                                    </select>
+                                                                </div>
 
-                                                                    <div class="col-md-4 mb-3">
-                                                                        <label class="form-label">Impounding Area</label>
-                                                                        <select class="form-select" @onchange="ImpoundingAreaClicked">
-                                                                            <option value="">-- Select Impounded Area --</option>
-                                                                            @foreach (var item in impoundingAreas)
-                                                                            {
-                                                                                <option value="@item.Id">@item.ImpoundingArea</option>
-                                                                            }
-                                                                        </select>
-                                                                    </div>
+                                                                <div class="col-md-4 mb-3">
+                                                                    <label class="form-label">Name</label>
+                                                                    <select class="form-select" @onchange="ViolationClicked">
+                                                                        <option value="0">Select a violation</option>
+                                                                        @foreach (var item in Violations)
+                                                                        {
+                                                                            <option value="@item.Name">@item.Name</option>
+                                                                        }
+                                                                    </select>
+                                                                </div>
+
+                                                                <div class="col-md-4 mb-3">
+                                                                    <label class="form-label">Offense</label>
+                                                                    <select class="form-select" @onchange="ViolationFeeClicked">
+                                                                        <option value="">Select an offense</option>
+                                                                        <option value="1 + @violationTemp!.ViolationFees!.FirstOffense">1st offense: ₱@violationTemp!.ViolationFees!.FirstOffense.ToString("N2")</option>
+                                                                        <option value="2 + @violationTemp!.ViolationFees!.SecondOffense">2nd offense: ₱@violationTemp!.ViolationFees!.SecondOffense.ToString("N2")</option>
+                                                                        <option value="3 + @violationTemp!.ViolationFees!.ThirdOffense">3rd offense: ₱@violationTemp!.ViolationFees!.ThirdOffense.ToString("N2")</option>
+                                                                    </select>
                                                                 </div>
                                                             </div>
-                                                            <div class="modal-footer">
-                                                                <button type="button" class="btn btn-light" data-bs-dismiss="modal" @onclick=ClosePaymentSummary>Discard Changes</button>
-                                                                <button type="button" class="btn btn-primary" @onclick=@(()=>UpdatePaymentSummary())>Save changes</button>
-                                                            </div>
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <button type="button" class="btn btn-light" data-bs-dismiss="modal" @onclick=ViolationCloseDialog>Discard changes</button>
+                                                            <button type="button" class="btn btn-primary" @onclick=@(()=>SaveViolations())>Save changes</button>
                                                         </div>
                                                     </div>
                                                 </div>
-                                            }
-                                            <label class="form-check-label" for="motorVehicle">Motor Vehicle</label>
+                                            </div>
+                                        }
+                                    </div>
+                                </DetailSection>
+                                <DetailSection Title="Confiscated" Summary="@(TicketSummary.Items(Citation!.ItemConfiscated))">
+                                    <div class="container">
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" checked="@SelectLicense" @onchange="SelectedLicense" id="driverLicense">
+                                                    <label class="form-check-label" for="driverLicense">Driver's license</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" checked="@SelectVehicle" @onchange="SelectedVehicle" id="motorVehicle">
+                                                    @if (PaymentSummaryPopup)
+                                                    {
+                                                        <div class="modal" tabindex="-1" style="display:block">
+                                                            <div class="modal-dialog modal-lg modal-dialog-centered">
+                                                                <div class="modal-content">
+                                                                    <div class="modal-header">
+                                                                        <h5 class="modal-title">Add storage and towing rates</h5>
+                                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @onclick=ClosePaymentSummary></button>
+                                                                    </div>
+                                                                    <div class="modal-body">
+                                                                        <div class="row">
+                                                                            <div class="col-md-4 mb-3">
+                                                                                <label class="form-label">Storage rate</label>
+                                                                                <select class="form-select" @onchange="StorageRateClicked">
+                                                                                    <option value="0">Select a vehicle type</option>
+                                                                                    @foreach (var item in storages)
+                                                                                    {
+                                                                                        <option value="@item.Id">@item.VehicleType</option>
+                                                                                    }
+                                                                                </select>
+                                                                            </div>
+
+                                                                            <div class="col-md-4 mb-3">
+                                                                                <label class="form-label">Towing rate</label>
+                                                                                <select class="form-select" @onchange="TowingRateClicked">
+                                                                                    <option value="0">Select a vehicle load</option>
+                                                                                    @foreach (var item in towings)
+                                                                                    {
+                                                                                        <option value="@item.Id">@item.VehicleType</option>
+                                                                                    }
+                                                                                </select>
+                                                                            </div>
+
+                                                                            <div class="col-md-4 mb-3">
+                                                                                <label class="form-label">Impounding area</label>
+                                                                                <select class="form-select" @onchange="ImpoundingAreaClicked">
+                                                                                    <option value="">Select an area</option>
+                                                                                    @foreach (var item in impoundingAreas)
+                                                                                    {
+                                                                                        <option value="@item.Id">@item.ImpoundingArea</option>
+                                                                                    }
+                                                                                </select>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="modal-footer">
+                                                                        <button type="button" class="btn btn-light" data-bs-dismiss="modal" @onclick=ClosePaymentSummary>Discard changes</button>
+                                                                        <button type="button" class="btn btn-primary" @onclick=@(()=>UpdatePaymentSummary())>Save changes</button>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                    <label class="form-check-label" for="motorVehicle">Motor vehicle</label>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                            </div>
-                            <hr />
-                            <h4>VII. Apprehending Officer</h4>
-                            <div class="container mb-5">
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <label class="form-label">Last name</label>
-                                        <InputText class="form-control" @bind-Value="Citation!.ApprehendingOfficer!.LastName" required></InputText>
-                                        <ValidationMessage For="@(() => Citation!.ApprehendingOfficer!.LastName)"></ValidationMessage>
+                                </DetailSection>
+                                <DetailSection Title="Officer" Summary="@(TicketSummary.Join(" ", Citation!.ApprehendingOfficer!.FirstName, Citation.ApprehendingOfficer.LastName))">
+                                    <div class="container">
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <label class="form-label">Last name</label>
+                                                <InputText class="form-control" @bind-Value="Citation!.ApprehendingOfficer!.LastName" required></InputText>
+                                                <ValidationMessage For="@(() => Citation!.ApprehendingOfficer!.LastName)"></ValidationMessage>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label">First name</label>
+                                                <InputText class="form-control" @bind-Value="Citation!.ApprehendingOfficer!.FirstName" required></InputText>
+                                                <ValidationMessage For="@(() => Citation!.ApprehendingOfficer!.FirstName)"></ValidationMessage>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label">Middle name</label>
+                                                <InputText class="form-control" @bind-Value="Citation!.ApprehendingOfficer!.MiddleName" required></InputText>
+                                                <ValidationMessage For="@(() => Citation!.ApprehendingOfficer!.MiddleName)"></ValidationMessage>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label">First name</label>
-                                        <InputText class="form-control" @bind-Value="Citation!.ApprehendingOfficer!.FirstName" required></InputText>
-                                        <ValidationMessage For="@(() => Citation!.ApprehendingOfficer!.FirstName)"></ValidationMessage>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label">Middle name</label>
-                                        <InputText class="form-control" @bind-Value="Citation!.ApprehendingOfficer!.MiddleName" required></InputText>
-                                        <ValidationMessage For="@(() => Citation!.ApprehendingOfficer!.MiddleName)"></ValidationMessage>
-                                    </div>
-                                </div>
-                            </div>
+                                </DetailSection>
+                            </DetailSections>
                         </div>
                         @if(!Citation.IsSettled)
                         {
                             <div class="modal-footer">
-                                <button type="button" class="btn btn-primary" @onclick=@(async ()=> await UpdateChanges())>Update changes</button>
+                                <button type="button" class="btn btn-primary" @onclick=@(async ()=> await UpdateChanges())>Save changes</button>
                             </div>
                         }
                     </div>
@@ -419,178 +422,81 @@ else
                 <div class="modal-dialog-scrollable modal-lg modal-dialog">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title">Citation Details</h5>
+                            <h5 class="modal-title">Ticket @Citation!.TctNo <StatusBadge Status="@(Citation!.IsSettled ? "Settled" : "Unsettled")" /></h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @onclick=CloseViewCitationPopup></button>
                         </div>
                         <div class="modal-body">
-                            <div class="row mb-3">
-                                <div class="col-md-7">
-                                    <TextLabelComponent Label="TCT No." Value="@Citation!.TctNo" Style="width:200px" />
+                            <TicketGlance Ticket="Citation!" />
+                            <DetailSections>
+                                <DetailSection Title="Driver" Summary="@(DriverAddress)">
+                                <div class="detail-fields">
+                                    <TextLabelComponent Label="Last name" Value="@Citation!.LastName" />
+                                    <TextLabelComponent Label="First name" Value="@Citation!.FirstName" />
+                                    <TextLabelComponent Label="Middle name" Value="@Citation!.MiddleName" />
+                                    <TextLabelComponent Label="Province" Value="@Citation!.Address!.Province" />
+                                    <TextLabelComponent Label="City" Value="@Citation!.Address!.City" />
+                                    <TextLabelComponent Label="Barangay" Value="@Citation!.Address!.Barangay" />
                                 </div>
-                                <div class="col-md-5">
-                                    <TextLabelComponent Label="Date Record" Value="@Citation!.DateRecord" />
+                                </DetailSection>
+                                <DetailSection Title="License" Summary="@(TicketSummary.Join(" · ", Citation!.LicenseNo, TicketSummary.LicenseType(Citation.LicenseType)))">
+                                <div class="detail-fields">
+                                    <TextLabelComponent Label="License No." Value="@Citation!.LicenseNo" />
+                                    <TextLabelComponent Label="License type" Value="@TicketSummary.LicenseType(Citation!.LicenseType)" />
                                 </div>
-                            </div>
-
-                            <h4>I. Driver's Name</h4>
-                            <div class="container mb-3">
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <TextLabelComponent Label="Last name" Value="@Citation.LastName" />
-                                    </div>
-                                    <div class="col-md-4">
-                                        <TextLabelComponent Label="First name" Value="@Citation.FirstName" />
-                                    </div>
-                                    <div class="col-md-4">
-                                        <TextLabelComponent Label="Middle name" Value="@Citation.MiddleName" />
-                                    </div>
+                                </DetailSection>
+                                <DetailSection Title="Vehicle" Summary="@(VehicleText)">
+                                <div class="detail-fields">
+                                    <TextLabelComponent Label="Plate No." Value="@Citation!.VehicleDescription!.PlateNo" />
+                                    <TextLabelComponent Label="Color" Value="@Citation!.VehicleDescription!.Color" />
+                                    <TextLabelComponent Label="Make" Value="@Citation!.VehicleDescription!.Make" />
+                                    <TextLabelComponent Label="Model" Value="@Citation!.VehicleDescription!.Model" />
                                 </div>
-                            </div>
-
-                            <h4>Address</h4>
-                            <div class="container mb-3">
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <TextLabelComponent Label="Province" Value="@Citation.Address!.Province" />
-                                    </div>
-                                    <div class="col-md-4">
-                                        <TextLabelComponent Label="City" Value="@Citation.Address.City" />
-                                    </div>
-                                    <div class="col-md-4">
-                                    <TextLabelComponent Label="Barangay" Value="@Citation.Address.Barangay" />
-                                    </div>
+                                </DetailSection>
+                                <DetailSection Title="Place" Summary="@(TicketSummary.Join(", ", Citation!.PlaceApprehended!.Street, Citation.PlaceApprehended.Barangay))">
+                                <div class="detail-fields">
+                                    <TextLabelComponent Label="Street" Value="@Citation!.PlaceApprehended!.Street" />
+                                    <TextLabelComponent Label="Barangay" Value="@Citation!.PlaceApprehended!.Barangay" />
+                                    <TextLabelComponent Label="Date" Value="@Citation!.PlaceApprehended!.Date" />
+                                    <TextLabelComponent Label="Time" Value="@Citation!.PlaceApprehended!.Time" />
                                 </div>
-                            </div>
-
-                            <hr/>
-                            <h4>II. License/Permit No.</h4>
-                            <div class="container mb-3">
-                                <div class="row">
-                                    <div class="col-sm-4">
-                                    <TextLabelComponent Label="License No." Value="@Citation.LicenseNo" />
-                                    </div>
-                                    <div class="col-sm-4">
-                                        <label class="form-label">License Type:</label>
-                                        <div class="form-check form-check-inline">
-                                            <input class="form-check-input" disabled type="radio" name="licenseType" id="Professional-License" 
-                                                   value="Professional" checked="@SelectProfessional" @onchange="SelectedLicenseType">
-                                                <label class="form-check-label" for="Professional-License">Professional</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm">
-                                        <label class="form-label invisible">License Type:</label>
-                                        <div class="form-check form-check-inline">
-                                            <input class="form-check-input" disabled type="radio" name="licenseType" id="Non-Professional-License"
-                                                    value="Non-Professional" checked="@SelectNonProfessional" @onchange="SelectedLicenseType">
-                                            <label class="form-check-label" for="Non-Professional-License">Non-Professional</label>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <hr/>
-                            <h4>III. Motor Vehicle Description</h4>
-                            <div class="container mb-3">
-                                <div class="row">
-                                    <div class="col">
-                                        <label class="form-label">Plate No.</label>
-                                        <div class="field-value">@Citation.VehicleDescription!.PlateNo</div>
-                                    </div>
-                                    <div class="col">
-                                        <label class="form-label">Color</label>
-                                        <div class="field-value">@Citation.VehicleDescription!.Color</div>
-                                    </div>
-                                    <div class="col">
-                                        <label class="form-label">Make</label>
-                                    <div class="field-value">@Citation.VehicleDescription!.Make</div>
-                                    </div>
-                                    <div class="col">
-                                        <label class="form-label">Model</label>
-                                    <div class="field-value">@Citation.VehicleDescription!.Model</div>
-                                    </div>
-                                </div>
-                            </div>
-                            <hr />
-                            <h4>IV. Place of Apprehension</h4>
-                            <div class="container mb-3">
-                                <div class="row">
-                                    <div class="col">
-                                        <TextLabelComponent Label="Street" Value="@Citation.PlaceApprehended!.Street" />
-                                    </div>
-                                    <div class="col">
-                                        <TextLabelComponent Label="Barangay" Value="@Citation.PlaceApprehended!.Barangay" />
-                                    </div>
-                                    <div class="col">
-                                        <TextLabelComponent Label="Date" Value="@Citation.PlaceApprehended!.Date" />
-                                    </div>
-                                    <div class="col">
-                                        <TextLabelComponent Label="Time" Value="@Citation.PlaceApprehended!.Time" />
-                                    </div>
-                                </div>
-                            </div>
-                            <hr />
-                            <h4>V. Violation(s)</h4>
-                            <div class="container mb-4">
-                                <table class="table table-hover table-sm">
-                                    <thead>
-                                        <tr>
-                                            <th>No.</th>
-                                            <th>Category</th>
-                                            <th>Name</th>
-                                            <th>Offense</th>
-                                            <th>Fine</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @if (Citation.Violations != null)
-                                        {
-                                            @foreach (var item in Citation.Violations)
+                                </DetailSection>
+                                <DetailSection Title="Violations" Summary="@(TicketSummary.Violations(Citation!.Violations))">
+                                    <table class="table table-hover table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th class="no">No.</th>
+                                                <th>Category</th>
+                                                <th>Name</th>
+                                                <th>Offense</th>
+                                                <th class="num">Fine</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @if (Citation.Violations != null)
                                             {
-                                                <tr>
-                                                    <td>@(Citation.Violations.IndexOf(item) + 1)</td>
-                                                    <td>@item.Category</td>
-                                                    <td>@item.Name</td>
-                                                    <td>@item.Offense</td>
-                                                    <td>@item.Fine</td>
-                                                </tr>
+                                                @foreach (var item in Citation.Violations)
+                                                {
+                                                    <tr>
+                                                        <td class="no">@(Citation.Violations.IndexOf(item) + 1)</td>
+                                                        <td>@item.Category</td>
+                                                        <td>@item.Name</td>
+                                                        <td>@item.Offense</td>
+                                                        <td class="num">₱@item.Fine.ToString("N2")</td>
+                                                    </tr>
+                                                }
                                             }
-                                        }
-                                    </tbody>
-                                </table>
-                            </div>
-
-                            <h4>VI. Item(s) Confiscated</h4>
-                            <div class="container mb-3">
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <div class="form-check">
-                                            <input class="form-check-input" disabled type="checkbox" checked="@SelectLicense" @onchange="SelectedLicense" id="driverLicense">
-                                            <label class="form-check-label" for="driverLicense">Driver's License</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <div class="form-check">
-                                            <input class="form-check-input" disabled type="checkbox" checked="@SelectVehicle" @onchange="SelectedVehicle" id="motorVehicle">
-                                            <label class="form-check-label" for="motorVehicle">Motor Vehicle</label>
-                                        </div>
-                                    </div>
+                                        </tbody>
+                                    </table>
+                                </DetailSection>
+                                <DetailSection Title="Confiscated" Summary="@(TicketSummary.Items(Citation!.ItemConfiscated))" />
+                                <DetailSection Title="Officer" Summary="@(TicketSummary.Join(" ", Citation!.ApprehendingOfficer!.FirstName, Citation.ApprehendingOfficer.LastName))">
+                                <div class="detail-fields">
+                                    <TextLabelComponent Label="Last name" Value="@Citation!.ApprehendingOfficer!.LastName" />
+                                    <TextLabelComponent Label="First name" Value="@Citation!.ApprehendingOfficer!.FirstName" />
+                                    <TextLabelComponent Label="Middle name" Value="@Citation!.ApprehendingOfficer!.MiddleName" />
                                 </div>
-                            </div>
-                            <hr />
-
-                            <h4>VII. Apprehending Officer</h4>
-                            <div class="container mb-5">
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <TextLabelComponent Label="Last name" Value="@Citation!.ApprehendingOfficer!.LastName" />
-                                    </div>
-                                    <div class="col-md-4">
-                                        <TextLabelComponent Label="First name" Value="@Citation.ApprehendingOfficer.FirstName" />
-                                    </div>
-                                    <div class="col-md-4">
-                                        <TextLabelComponent Label="Middle name" Value="@Citation.ApprehendingOfficer.MiddleName" />
-                                    </div>
-                                </div>
-                            </div>
+                                </DetailSection>
+                            </DetailSections>
                         </div>
                     </div>
                 </div>

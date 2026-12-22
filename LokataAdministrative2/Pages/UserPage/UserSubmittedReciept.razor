@@ -3,28 +3,28 @@
 @inject INotificationClient notificationClient;
 @inject SweetAlertService Swal
 
-<PageHeader Title="Submitted Receipts" />
+<PageHeader Title="Submitted receipts" />
 
 
 <div class="table-card">
 <table class="table table-hover">
     <thead>
         <tr>
-            <th>No.</th>
+            <th class="no">No.</th>
             <th>Email</th>
-            <th>Date Submitted</th>
-            <th>Actions</th>
+            <th>Date submitted</th>
+            <th class="actions">Actions</th>
         </tr>
     </thead>
     <tbody>
         @foreach (var req in Receipts)
         {
             <tr>
-                <td>@(Receipts.IndexOf(req) + 1)</td>
+                <td class="no">@(Receipts.IndexOf(req) + 1)</td>
                 <td>@req.Email</td>
                 <td>@req.DateSubmitted</td>
-                <td>
-                    <button type="button" class="btn btn-icon" title="View" aria-label="View" @onclick="(async () => await ViewReceipt(req))"><Icon Name="eye" /></button>
+                <td class="actions">
+                    <button type="button" class="btn btn-row" @onclick="(async () => await ViewReceipt(req))">View</button>
                 </td>
             </tr>
         }
@@ -37,7 +37,7 @@
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Receipt Details</h5>
+                    <h5 class="modal-title">Receipt details</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @onclick=ReceiptCloseDialog></button>
                 </div>
                 <div class="modal-body">
@@ -55,47 +55,46 @@
                         </div>
                     </div>
 
-                    <div class="row">
-                        <table class="table table-sm table-hover mb-3">
+                    <table class="table table-sm table-hover mb-3">
                             <thead>
                                 <tr>
-                                    <th>No.</th>
-                                    <th>File Name</th>
+                                    <th class="no">No.</th>
+                                    <th>File name</th>
                                     <th>Status</th>
-                                    <th>Actions</th>
+                                    <th class="actions">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td>1</td>
+                                    <td class="no">1</td>
                                     <td><a href="@($"{Receipt.Receipt!.FileUrl}")" target="_blank">@Receipt.Receipt!.FileName</a></td>
                                     <td><StatusBadge Status="@GetStatus(Receipt.Receipt)" /></td>
-                                    <td>
+                                    <td class="actions">
                                         @if (!IsApproved(Receipt.Receipt) && !IsDeclined(Receipt.Receipt))
                                         {
-                                            <button type="button" class="btn btn-icon btn-icon-good" title="Approve" aria-label="Approve" @onclick="(() => ApproveReceipt(Receipt.Receipt))"><Icon Name="check" /></button>
-                                            <button type="button" class="btn btn-icon btn-icon-danger" title="Decline" aria-label="Decline" @onclick="(() => DeclineReceipt(Receipt.Receipt))"><Icon Name="x" /></button>
+                                            <button type="button" class="btn btn-row" @onclick="(() => ApproveReceipt(Receipt.Receipt))">Approve</button>
+                                            <button type="button" class="btn btn-row btn-row-danger" @onclick="(() => DeclineReceipt(Receipt.Receipt))">Decline</button>
                                         }
-                                        @if (IsApproved(Receipt.Receipt))
-                                        {
-                                            <span class="review-done text-good"><Icon Name="check" /></span>
-                                        }
-                                        @if (IsDeclined(Receipt.Receipt))
-                                        {
-                                            <span class="review-done text-bad"><Icon Name="x" /></span>
-                                        }
+                                        else
+                                            {
+                                                <span class="muted">Reviewed</span>
+                                            }
 
                                     </td>
                                 </tr>
                             </tbody>
                         </table>
 
-                        <textarea required class="form-control" @bind="InputText"></textarea>
+                    <div class="row">
+                        <div>
+                            <label class="form-label" for="driverMessage">Message to the driver</label>
+                            <textarea id="driverMessage" class="form-control" @bind="InputText" required></textarea>
+                        </div>
                     </div>
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-primary" @onclick="SendNotification">Send</button>
+                    <button type="button" class="btn btn-primary" @onclick="SendNotification">Send review</button>
                 </div>
             </div>
         </div>

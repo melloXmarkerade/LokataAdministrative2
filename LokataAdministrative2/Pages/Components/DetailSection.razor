@@ -1,0 +1,55 @@
+@* One row of details: a title and a one-line summary that opens to show the rest.
+   With no content inside, it is a plain row. Content stays on the page while closed, so edits are kept. *@
+@implements IDisposable
+
+<div class="detail @(IsOpen ? "is-open" : "")">
+    @if (ChildContent is null)
+    {
+        <div class="detail-row">
+            <span class="detail-title">@Title</span>
+            <span class="detail-summary">@Summary</span>
+        </div>
+    }
+    else
+    {
+        <button type="button" class="detail-row" aria-expanded="@(IsOpen ? "true" : "false")" aria-controls="@bodyId" @onclick="Toggle">
+            <span class="detail-title">@Title</span>
+            <span class="detail-summary">@Summary</span>
+            <Icon Name="chevron" />
+        </button>
+        <div class="detail-body" id="@bodyId" hidden="@(!IsOpen)">
+            @ChildContent
+        </div>
+    }
+</div>
+
+@code {
+    [CascadingParameter] private DetailSections? Owner { get; set; }
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+    [Parameter] public string? Summary { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private readonly string bodyId = $"detail-{Guid.NewGuid():N}";
+
+    internal bool IsOpen { get; private set; }
+
+    protected override void OnInitialized()
+    {
+        if (ChildContent is not null)
+            Owner?.Add(this);
+    }
+
+    internal void SetOpen(bool open)
+    {
+        IsOpen = open;
+        StateHasChanged();
+    }
+
+    private void Toggle()
+    {
+        IsOpen = !IsOpen;
+        Owner?.SectionToggled();
+    }
+
+    public void Dispose() => Owner?.Remove(this);
+}

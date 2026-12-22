@@ -3,7 +3,7 @@
 @attribute [Authorize(Roles = "Admin")]
 @inject SweetAlertService Swal
 
-<PageHeader Title="Record Ticket" Subtitle="Fill in the details from the traffic citation." />
+<PageHeader Title="Record ticket" Subtitle="Fill in the details from the traffic citation." />
 
 <EditForm Model="citation" OnValidSubmit="OnValidSubmit" class="form-card">
     <DataAnnotationsValidator/>
@@ -11,18 +11,18 @@
     <div class="row mb-3">
         <div class="col-md-7">
             <label class="form-label">TCT No.</label>
-            <InputText class="form-control w-auto" @bind-Value="citation.TctNo" required></InputText>
+            <InputText class="form-control" @bind-Value="citation.TctNo" required></InputText>
             <ValidationMessage For="@(() => citation.TctNo)"></ValidationMessage>
         </div>
 
         <div class="col-md-5">
-            <label class="form-label">Date Record</label>
+            <label class="form-label">Date recorded</label>
             <InputText type="date" class="form-control" @bind-Value="citation.DateRecord" required></InputText>
             <ValidationMessage For="@(() => citation.DateRecord)"></ValidationMessage>
         </div>
     </div>
 
-    <h4>I. Driver's Name</h4>
+    <h4>I. Driver's name</h4>
     <div class="container mb-3">
         <div class="row">
             <div class="col-md-4">
@@ -51,7 +51,7 @@
             <div class="col-md-4">
                 <label class="form-label">Province</label>
                 <select class="form-select" @onchange="ProvinceClicked">
-                    <option value="0">-- Select Province --</option>
+                    <option value="0">Select a province</option>
                     @foreach (var item in provinces)
                     {
                         <option value="@item.Province">@item.Province</option>
@@ -62,7 +62,7 @@
             <div class="col-md-4">
                 <label class="form-label">City</label>
                 <select class="form-select" @onchange="CityClicked">
-                    <option value="0">-- Select City --</option>
+                    <option value="0">Select a city</option>
                     @foreach (var item in cities)
                     {
                         <option value="@item.City">@item.City</option>
@@ -73,7 +73,7 @@
             <div class="col-md-4">
                 <label class="form-label">Barangay</label>
                 <select class="form-select" @onchange="BarangayClicked">
-                    <option value="">-- Select Barangay --</option>
+                    <option value="">Select a barangay</option>
                     @foreach (var item in barangays)
                     {
                         <option value="@item.Barangay">@item.Barangay</option>
@@ -85,26 +85,26 @@
 
     <hr />
 
-    <h4>II. License/Permit No.</h4>
+    <h4>II. License or permit No.</h4>
     <div class="container mb-3">
         <div class="row">
             <div class="col-sm-4">
                 <label class="form-label">License No.</label>
-                <InputText class="form-control w-75" @bind-Value="citation.LicenseNo" required></InputText>
+                <InputText class="form-control" @bind-Value="citation.LicenseNo" required></InputText>
                 <ValidationMessage For="@(() => citation.LicenseNo)"></ValidationMessage>
             </div>
 
-            <div class="col-sm-4 mt-4">
+            <div class="col-sm-8">
+                <span class="form-label">License type</span>
+                <div class="radio-row">
                 <div class="form-check form-check-inline">
                     <input class="form-check-input" type="radio" name="licenseType" id="Professional-License" value="Professional" @onchange="SelectedLicenseType">
                     <label class="form-check-label" for="Professional-License">Professional</label>
                 </div>
-            </div>
-
-            <div class="col-sm mt-4">
                 <div class="form-check form-check-inline">
                     <input class="form-check-input" type="radio" name="licenseType" id="Non-Professional-License" value="Non-Professional" @onchange="SelectedLicenseType">
                     <label class="form-check-label" for="Non-Professional-License">Non-Professional</label>
+                </div>
                 </div>
             </div>
         </div>
@@ -112,12 +112,12 @@
 
     <hr />
 
-    <h4>III. Motor Vehicle Description</h4>
+    <h4>III. Motor vehicle description</h4>
     <div class="container mb-3">
         <div class="row">
             <div class="col">
                 <label class="form-label">Plate No.</label>
-                <InputText class="form-control" @bind-Value="vehicle.PlateNo" required></InputText>
+                <InputText class="form-control plate-input" @bind-Value="vehicle.PlateNo" required></InputText>
                 <ValidationMessage For="@(() => vehicle.PlateNo)"></ValidationMessage>
             </div>
             <div class="col">
@@ -140,7 +140,7 @@
 
     <hr/>
 
-    <h4>IV. Place of Apprehension</h4>
+    <h4>IV. Place of apprehension</h4>
     <div class="container mb-3">
         <div class="row">
             <div class="col">
@@ -168,16 +168,16 @@
 
     <hr/>
 
-    <h4>V. Violation(s)</h4>
+    <h4>V. Violations</h4>
     <div class="container mb-3">
         <table class="table table-hover table-sm">
             <thead>
                 <tr>
-                    <th>No.</th>
+                    <th class="no">No.</th>
                     <th>Category</th>
                     <th>Name</th>
                     <th>Offense</th>
-                    <th>Fine</th>
+                    <th class="num">Fine</th>
                     <th></th>
                 </tr>
             </thead>
@@ -187,11 +187,11 @@
                     @foreach (var item in userViolations)
                     {
                         <tr>
-                            <td>@(userViolations.IndexOf(item) + 1)</td>
+                            <td class="no">@(userViolations.IndexOf(item) + 1)</td>
                             <td>@item.Category</td>
                             <td>@item.Name</td>
                             <td>@item.Offense</td>
-                            <td>@item.Fine</td>
+                            <td class="num">₱@item.Fine.ToString("N2")</td>
                             <td><button type="button" class="btn btn-close btn-sm" aria-label="Remove violation" @onclick="(() => RemoveViolation(item))"></button></td>
                         </tr>
                     }
@@ -199,14 +199,14 @@
             </tbody>
         </table>
         <!-- Button trigger modal -->
-        <button type="button" @onclick="ShowPopup" class="btn btn-primary"> Add Violation</button>
+        <button type="button" @onclick="ShowPopup" class="btn btn-light">Add violation</button>
         @if (popup)
         {
             <div class="modal" tabindex="-1" style="display:block">
                 <div class="modal-dialog modal-lg modal-dialog-centered">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title">Add Violation</h5>
+                            <h5 class="modal-title">Add violation</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @onclick=CloseDialog></button>
                         </div>
                         <div class="modal-body">
@@ -214,7 +214,7 @@
                                     <div class="col-md-4 mb-3">
                                         <label class="form-label">Category</label>
                                         <select class="form-select" @onchange="ViolationCategoryClicked">
-                                            <option value="0">-- Select Category --</option>
+                                            <option value="0">Select a category</option>
                                             @foreach (var item in categories)
                                             {
                                             <option value="@item.Category">@item.Category</option>
@@ -225,7 +225,7 @@
                                     <div class="col-md-4 mb-3">
                                         <label class="form-label">Name</label>
                                         <select class="form-select" @onchange="ViolationClicked">
-                                            <option value="0">-- Select Name --</option>
+                                            <option value="0">Select a violation</option>
                                             @foreach (var item in violations)
                                             {
                                             <option value="@item.Name">@item.Name</option>
@@ -236,16 +236,16 @@
                                     <div class="col-md-4 mb-3">
                                         <label class="form-label">Offense</label>
                                         <select class="form-select" @onchange="ViolationFeeClicked">
-                                            <option value="0">-- Select Offense --</option>
-                                            <option value="1 + @violationTemp!.ViolationFees!.FirstOffense">1st Offense: @violationTemp!.ViolationFees!.FirstOffense</option>
-                                            <option value="2 + @violationTemp!.ViolationFees!.SecondOffense">2nd Offense: @violationTemp!.ViolationFees!.SecondOffense</option>
-                                            <option value="3 + @violationTemp!.ViolationFees!.ThirdOffense">3rd Offense: @violationTemp!.ViolationFees!.ThirdOffense</option>
+                                            <option value="0">Select an offense</option>
+                                            <option value="1 + @violationTemp!.ViolationFees!.FirstOffense">1st offense: ₱@violationTemp!.ViolationFees!.FirstOffense.ToString("N2")</option>
+                                            <option value="2 + @violationTemp!.ViolationFees!.SecondOffense">2nd offense: ₱@violationTemp!.ViolationFees!.SecondOffense.ToString("N2")</option>
+                                            <option value="3 + @violationTemp!.ViolationFees!.ThirdOffense">3rd offense: ₱@violationTemp!.ViolationFees!.ThirdOffense.ToString("N2")</option>
                                         </select>
                                     </div>
                                 </div>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-light" data-bs-dismiss="modal" @onclick=CloseDialog>Discard Changes</button>
+                            <button type="button" class="btn btn-light" data-bs-dismiss="modal" @onclick=CloseDialog>Discard changes</button>
                             <button type="button" class="btn btn-primary" @onclick=@(()=>SaveViolations())>Save changes</button>
                         </div>
                     </div>
@@ -256,13 +256,13 @@
 
     <hr />
 
-    <h4>VI. Item(s) Confiscated</h4>
+    <h4>VI. Items confiscated</h4>
     <div class="container mb-3">
         <div class="row">
             <div class="col-md-4">
                 <div class="form-check">
                     <input class="form-check-input" type="checkbox" @onchange="SelectedLicense" id="driverLicense">
-                    <label class="form-check-label" for="driverLicense">Driver's License</label>
+                    <label class="form-check-label" for="driverLicense">Driver's license</label>
                 </div>
             </div>
             <div class="col-md-4">
@@ -274,15 +274,15 @@
                             <div class="modal-dialog modal-lg modal-dialog-centered">
                                 <div class="modal-content">
                                     <div class="modal-header">
-                                        <h5 class="modal-title">Add Storage/Towing Rates</h5>
+                                        <h5 class="modal-title">Add storage and towing rates</h5>
                                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @onclick=ClosePaymentSummary></button>
                                     </div>
                                     <div class="modal-body">
                                         <div class="row">
                                             <div class="col-md-4 mb-3">
-                                                <label class="form-label">Storage Rate</label>
+                                                <label class="form-label">Storage rate</label>
                                                 <select class="form-select" @onchange="StorageRateClicked">
-                                                    <option value="0">-- Select Vehicle Type --</option>
+                                                    <option value="0">Select a vehicle type</option>
                                                     @foreach (var item in storages)
                                                     {
                                                         <option value="@item.Id">@item.VehicleType</option>
@@ -291,9 +291,9 @@
                                             </div>
 
                                             <div class="col-md-4 mb-3">
-                                                <label class="form-label">Towing Rate</label>
+                                                <label class="form-label">Towing rate</label>
                                                 <select class="form-select" @onchange="TowingRateClicked">
-                                                    <option value="0">-- Select Load of Vehicle --</option>
+                                                    <option value="0">Select a vehicle load</option>
                                                     @foreach (var item in towings)
                                                     {
                                                         <option value="@item.Id">@item.VehicleType</option>
@@ -302,9 +302,9 @@
                                             </div>
 
                                             <div class="col-md-4 mb-3">
-                                                <label class="form-label">Impounding Area</label>
+                                                <label class="form-label">Impounding area</label>
                                                 <select class="form-select" @onchange="ImpoundingAreaClicked">
-                                                    <option value="">-- Select Impounded Area --</option>
+                                                    <option value="">Select an area</option>
                                                     @foreach (var item in impoundingAreas)
                                                     {
                                                         <option value="@item.Id">@item.ImpoundingArea</option>
@@ -314,14 +314,14 @@
                                         </div>
                                     </div>
                                     <div class="modal-footer">
-                                        <button type="button" class="btn btn-light" data-bs-dismiss="modal" @onclick=ClosePaymentSummary>Discard Changes</button>
+                                        <button type="button" class="btn btn-light" data-bs-dismiss="modal" @onclick=ClosePaymentSummary>Discard changes</button>
                                         <button type="button" class="btn btn-primary" @onclick=@(()=>SavePaymentsummary())>Save changes</button>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     }
-                    <label class="form-check-label" for="motorVehicle">Motor Vehicle</label>
+                    <label class="form-check-label" for="motorVehicle">Motor vehicle</label>
 
                 </div>
             </div>
@@ -333,8 +333,8 @@
     </div>
 
     <hr/>
-    <h4>VII. Apprehending Officer</h4>
-    <div class="container mb-5">
+    <h4>VII. Apprehending officer</h4>
+    <div class="container mb-3">
         <div class="row">
             <div class="col-md-4">
                 <label for="lastNameValidation" class="form-label">Last name</label>
@@ -357,7 +357,7 @@
     </div>
 
     <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Add Citation</button>
+        <button type="submit" class="btn btn-primary">Record ticket</button>
         <button type="button" @onclick="Cancel" class="btn btn-light">Cancel</button>
     </div>
 </EditForm>

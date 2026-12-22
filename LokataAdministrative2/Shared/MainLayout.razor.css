@@ -4,12 +4,13 @@
 }
 
 .sidebar {
-    flex: 0 0 248px;
+    flex: 0 0 256px;
     height: 100vh;
     position: sticky;
     top: 0;
     overflow-y: auto;
-    background: var(--navy);
+    background: var(--raised);
+    border-right: 1px solid var(--line);
 }
 
 main {
@@ -20,34 +21,36 @@ main {
 .topbar {
     display: flex;
     align-items: center;
-    gap: .5rem;
-    height: 3.75rem;
-    padding: 0 1.75rem;
+    gap: 4px;
+    height: 64px;
+    padding: 0 32px;
     position: sticky;
     top: 0;
     z-index: 10;
-    background: #fff;
+    background: var(--page);
     border-bottom: 1px solid var(--line);
 }
 
 .who {
     margin-left: auto;
-    margin-right: .5rem;
+    margin-right: 12px;
     min-width: 0;
     text-align: right;
-    line-height: 1.2;
-    font-size: .875rem;
+    line-height: 20px;
 }
 
     .who strong {
         display: block;
         overflow: hidden;
+        font-weight: 500;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
 
     .who small {
+        display: block;
         color: var(--muted);
+        font-size: .875rem;
     }
 
 .menu-button, .menu-shade {
@@ -55,24 +58,26 @@ main {
 }
 
 article {
-    max-width: 1280px;
+    max-width: 1440px;
     margin: 0 auto;
-    padding: 1.75rem;
+    padding: 32px;
 }
 
 @media (max-width: 900px) {
     .menu-button {
         display: inline-flex;
+        margin-left: -12px;
+        padding: 0 12px;
     }
 
     .sidebar {
         position: fixed;
         left: 0;
         z-index: 1040;
-        width: 264px;
+        width: 272px;
         visibility: hidden;
         transform: translateX(-100%);
-        transition: transform .18s ease, visibility .18s;
+        transition: transform .2s var(--ease), visibility .2s;
     }
 
         .sidebar.open {
@@ -85,11 +90,11 @@ article {
         position: fixed;
         inset: 0;
         z-index: 1035;
-        background: rgba(15, 23, 42, .5);
+        background: rgba(23, 23, 25, .56);
     }
 
     .topbar {
-        padding: 0 1rem;
+        padding: 0 16px;
     }
 
         .topbar .button-text {
@@ -97,12 +102,6 @@ article {
         }
 
     article {
-        padding: 1.25rem 1rem;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .sidebar {
-        transition: none;
+        padding: 24px 16px;
     }
 }

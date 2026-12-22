@@ -2,15 +2,15 @@
 @layout LoginLayout
 @inject SweetAlertService Swal
 
+<PageTitle>Create account - LOKATA</PageTitle>
+
 <div class="auth-page">
-    <div class="auth-card">
-        <EditForm Model="admin" OnValidSubmit="AdminSignup">
+    <EditForm Model="admin" OnValidSubmit="AdminSignup" class="auth-form">
             <DataAnnotationsValidator/>
+            <h1>Create account</h1>
+            <p>A Super Admin approves each new account before it can sign in</p>
 
-            <div class="auth-brand"><span>L</span> LOKATA</div>
-            <h1>Create Account</h1>
-            <p>A Super Admin has to approve new accounts.</p>
-
+            <div class="auth-pair">
             <div class="mb-3">
                 <label class="form-label" for="firstName">First name</label>
                 <InputText id="firstName" class="form-control" type="text" @bind-Value="admin.FirstName" />
@@ -21,6 +21,7 @@
                 <label class="form-label" for="lastName">Last name</label>
                 <InputText id="lastName" class="form-control" type="text" @bind-Value="admin.LastName" />
                 <ValidationMessage For="@(() => admin.LastName)" />
+            </div>
             </div>
 
             <div class="mb-3">
@@ -47,5 +48,6 @@
 
             <p class="auth-switch">Already have an account? <button type="button" class="btn btn-link" @onclick="NavigateToSignIn">Sign in</button></p>
         </EditForm>
-    </div>
+
+    <RoadPanel />
 </div>

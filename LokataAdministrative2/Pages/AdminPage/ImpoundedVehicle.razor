@@ -2,32 +2,32 @@
 @attribute [Authorize(Roles = "SuperAdmin, Admin")]
 @inject SweetAlertService Swal
 
-<PageHeader Title="Impounded Vehicles" />
+<PageHeader Title="Impounded vehicles" />
 
 <SearchBar Items="vehicleList" OnSearch="UpdateFilteredVehicle"></SearchBar>
 <div class="table-card">
 <table class="table table-hover">
     <thead>
         <tr>
-            <th>No.</th>
+            <th class="no">No.</th>
             <th>TCT No.</th>
             <th>Plate No.</th>
-            <th>Date Impounded</th>
+            <th>Date impounded</th>
             <th>Status</th>
-            <th>Actions</th>
+            <th class="actions">Actions</th>
         </tr>
     </thead>
     <tbody>
         @foreach (var vehicle in filteredVehicles)
         {
             <tr>
-                <td>@(filteredVehicles.IndexOf(vehicle) + 1)</td>
+                <td class="no">@(filteredVehicles.IndexOf(vehicle) + 1)</td>
                 <td>@vehicle.TctNo</td>
-                <td>@vehicle.PlateNo</td>
+                <td><Plate Number="@vehicle.PlateNo" /></td>
                 <td>@vehicle.DateImpounded</td>
                 <td><StatusBadge Status="@vehicle.Status" /></td>
-                <td>
-                    <button type="button" class="btn btn-icon" title="View" aria-label="View" @onclick="(async () => await ViewVehicle(vehicle))"><Icon Name="eye" /></button>
+                <td class="actions">
+                    <button type="button" class="btn btn-row" @onclick="(async () => await ViewVehicle(vehicle))">View</button>
                 </td>
             </tr>
         }
@@ -40,21 +40,21 @@
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Vehicle Details</h5>
+                    <h5 class="modal-title">Vehicle details <Plate Number="@Vehicle.PlateNo" /></h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @onclick=VehicleCloseDialog></button>
                 </div>
                 <div class="modal-body">
                     <div class="row">
                         <div class="col-md-4 mb-3">
-                            <TextLabelComponent Label="License Number" Value="@Vehicle.LicenseNo" />
+                            <TextLabelComponent Label="License No." Value="@Vehicle.LicenseNo" />
                         </div>
 
                         <div class="col-md-4 mb-3">
-                            <TextLabelComponent Label="Tct Number" Value="@Vehicle.TctNo" />
+                            <TextLabelComponent Label="TCT No." Value="@Vehicle.TctNo" />
                         </div>
 
                         <div class="col-md-4 mb-3">
-                            <TextLabelComponent Label="Date Impounded" Value="@Vehicle.DateImpounded" />
+                            <TextLabelComponent Label="Date impounded" Value="@Vehicle.DateImpounded" />
                         </div>
                     </div>
 
@@ -78,10 +78,10 @@
                             {
                                 <div class="row">
                                     <div class="col-md-4 mb-3">
-                                        <label class="form-label">Impounding Area</label>
+                                        <label class="form-label">Impounding area</label>
                                         <InputSelect ValueExpression="@(() => ImpoundingAreaSelected)"
                                                      Value="ImpoundingAreaSelected" class="form-select" ValueChanged="@((string value) => ImpoundingAreaOnValueChanged(value))">
-                                            <option value="">-- Select Impounded Area --</option>
+                                            <option value="">Select an area</option>
                                             @foreach (var item in impoundingAreas)
                                             {
                                                 <option value="@item.ImpoundingArea">@item.ImpoundingArea</option>
@@ -90,8 +90,8 @@
                                     </div>
 
                                     <div class="col-md-4 mb-3">
-                                        <label class="form-label invisible">Impounding Area</label>
-                                        <button type="button" class="btn btn-primary" @onclick=@(async () => await UpdateImpoundedArea())>Update Area</button>
+                                        <label class="form-label invisible">Impounding area</label>
+                                        <button type="button" class="btn btn-light" @onclick=@(async () => await UpdateImpoundedArea())>Update area</button>
                                     </div>
                                 </div>
                             }
@@ -101,7 +101,7 @@
                         <Authorized>
                             <div class="row">
                                 <div class="col-md-4 mb-3">
-                                    <TextLabelComponent Label="Impounded Area" Value="@Vehicle.Location!.ImpoundingArea" Style="width:300px"/>
+                                    <TextLabelComponent Label="Impounding area" Value="@Vehicle.Location!.ImpoundingArea"/>
                                 </div>
                             </div>
                         </Authorized>
@@ -113,7 +113,7 @@
                         <div class="modal-footer">
                             @if (Vehicle.Status == "Unsettled")
                             {
-                                <button type="button" class="btn btn-success" @onclick=@(async () => await ClaimedVehicle())>Claimed</button>
+                                <button type="button" class="btn btn-primary" @onclick=@(async () => await ClaimedVehicle())>Mark as claimed</button>
                             }
                         </div>
                     </Authorized>

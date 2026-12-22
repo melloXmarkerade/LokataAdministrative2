@@ -4,27 +4,27 @@
 
 
 <PageHeader Title="Violations">
-    <button type="button" class="btn btn-primary" @onclick="AddViolation"><Icon Name="plus" /> Add Violation</button>
+    <button type="button" class="btn btn-primary" @onclick="AddViolation"><Icon Name="plus" /> Add violation</button>
 </PageHeader>
 <div class="table-card">
 <table class="table table-hover">
     <thead>
         <tr>
-            <th>No.</th>
+            <th class="no">No.</th>
             <th>Category</th>
             <th>Name</th>
-            <th></th>
+            <th class="actions">Actions</th>
         </tr>
     </thead>
     <tbody>
         @foreach (var violation in ViolationList)
         {
             <tr>
-                <td>@(ViolationList.IndexOf(violation) + 1)</td>
+                <td class="no">@(ViolationList.IndexOf(violation) + 1)</td>
                 <td>@violation.Category</td>
                 <td>@violation.Name</td>
-                <td>
-                    <button type="button" class="btn btn-icon" title="View" aria-label="View" @onclick="(() => ViewViolation(violation))"><Icon Name="eye" /></button>
+                <td class="actions">
+                    <button type="button" class="btn btn-row" @onclick="(() => ViewViolation(violation))">View</button>
                 </td>
             </tr>
         }
@@ -40,7 +40,7 @@
             <div class="modal-dialog modal-md modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">Violation Details</h5>
+                        <h5 class="modal-title">Violation details</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @onclick=CloseViewViolation></button>
                     </div>
                     <div class="modal-body">
@@ -60,21 +60,21 @@
                         </div>
                         <div class="row">
                             <div class="col-md mb-3">
-                                <label class="form-label">1st Offense</label>
+                                <label class="form-label">1st offense</label>
                                 <InputText class="form-control" @bind-Value="FirstOffense"></InputText>
                                 <ValidationMessage For="@(() => Violation!.ViolationFees!.FirstOffense)"></ValidationMessage>
                             </div>
                         </div>
                         <div class="row">
                             <div class="col-md mb-3">
-                                <label class="form-label">2nd Offense</label>
+                                <label class="form-label">2nd offense</label>
                                 <InputText class="form-control" @bind-Value="SecondOffense"></InputText>
                                 <ValidationMessage For="@(() => Violation!.ViolationFees!.SecondOffense)"></ValidationMessage>
                             </div>
                         </div>
                         <div class="row">
                             <div class="col-md mb-3">
-                                <label class="form-label">3rd Offense</label>
+                                <label class="form-label">3rd offense</label>
                                 <InputText class="form-control" @bind-Value="ThirdOffense"></InputText>
                                 <ValidationMessage For="@(() => Violation!.ViolationFees!.ThirdOffense)"></ValidationMessage>
                             </div>
@@ -83,12 +83,12 @@
                     <div class="modal-footer">
                         @if (IsSaveViolation)
                         {
-                            <button type="submit" class="btn btn-primary">Save Violation</button>
+                            <button type="submit" class="btn btn-primary">Save violation</button>
                         }
                         else
                         {
-                            <button type="button" class="btn btn-primary" @onclick=@(async ()=> await UpdateViolation())>Update Violation</button>
-                            <button type="button" class="btn btn-danger" @onclick="@(async()=> await DeleteViolation())">Delete Violation</button>
+                            <button type="button" class="btn btn-primary" @onclick=@(async ()=> await UpdateViolation())>Update violation</button>
+                            <button type="button" class="btn btn-danger" @onclick="@(async()=> await DeleteViolation())">Delete violation</button>
                         }
                     </div>
                 </div>

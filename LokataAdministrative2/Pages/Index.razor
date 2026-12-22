@@ -1,55 +1,89 @@
 @page "/index"
 @attribute [Authorize(Roles = "SuperAdmin, Admin")]
 
-<PageHeader Title="Dashboard" Subtitle="@($"Welcome back, {user.Identity?.Name}.")">
+<PageHeader Title="Dashboard" Subtitle="@TodayText">
     <AuthorizeView Roles="Admin">
         <a class="btn btn-primary" href="issuedTicketPage"><Icon Name="plus" /> Record ticket</a>
     </AuthorizeView>
 </PageHeader>
 
-<div class="stat-grid">
+<div class="stat-strip">
     @foreach (var card in cards)
     {
-        <a class="stat-card" href="@card.Href">
-            <span class="stat-icon @card.Tone"><Icon Name="@card.Icon" /></span>
-            <span>
-                @if (card.Loading)
-                {
-                    <span class="stat-value stat-loading" aria-label="Loading"></span>
-                }
-                else if (card.Count is null)
-                {
-                    <span class="stat-value" title="Could not be loaded" aria-label="Could not be loaded">–</span>
-                }
-                else
-                {
-                    <span class="stat-value">@card.Count</span>
-                }
-                <span class="stat-label">@card.Label</span>
-            </span>
+        <a class="stat" href="@card.Href">
+            <span class="stat-label">@card.Label</span>
+            @if (card.Loading)
+            {
+                <span class="stat-value stat-loading">…</span>
+                <span class="stat-note">Loading</span>
+            }
+            else
+            {
+                <span class="stat-value">@(card.Count?.ToString() ?? "–")</span>
+                <span class="stat-note">@(card.Count is null ? "Could not be loaded" : card.Note)</span>
+            }
         </a>
     }
 </div>
 
-<h2 class="section-title">Quick access</h2>
-<div class="shortcut-grid">
-    @foreach (var item in MenuItems.For(user).Where(item => item != MenuItems.Dashboard))
-    {
-        <a class="shortcut" href="@item.Href">
-            <Icon Name="@item.Icon" />
-            <span>@item.Label</span>
-        </a>
-    }
+<div class="dash-main">
+    <section class="road-panel" aria-label="Tickets recorded per day">
+        @if (ticketsLoading)
+        {
+            <p class="panel-note">Loading tickets</p>
+        }
+        else if (ticketsPerDay is null)
+        {
+            <p class="panel-note">Tickets could not be loaded. Sign in again if this keeps happening.</p>
+        }
+        else if (ticketsPerDay.All(day => day.Total == 0))
+        {
+            <p class="panel-note">No tickets recorded in the last @ChartDays days</p>
+        }
+        else
+        {
+            <TicketChart Days="ticketsPerDay" Undated="DashboardSummary.UndatedTickets(tickets)" />
+        }
+    </section>
+
+    <section class="side-card" aria-labelledby="held-title">
+        <h2 class="section-title" id="held-title">Vehicles held by area</h2>
+        @if (vehiclesLoading)
+        {
+            <p>Loading vehicles</p>
+        }
+        else if (vehiclesPerArea is null)
+        {
+            <p>Vehicles could not be loaded. Sign in again if this keeps happening.</p>
+        }
+        else if (vehiclesPerArea.Count == 0)
+        {
+            <p>No vehicles are impounded right now</p>
+        }
+        else
+        {
+            <ul class="area-list">
+                @foreach (var area in vehiclesPerArea)
+                {
+                    <li>
+                        <div><span>@area.Area</span><strong>@area.Count</strong></div>
+                        <span class="area-track" aria-hidden="true"><span style="width:@(100 * area.Count / vehiclesPerArea.Max(a => a.Count))%"></span></span>
+                    </li>
+                }
+            </ul>
+            <a href="impoundVehicle">View impounded vehicles</a>
+        }
+    </section>
 </div>
 
 <div class="section-row">
-    <h2 class="section-title">Recent tickets</h2>
-    <a href="issuedticket">View all</a>
+    <h2 class="section-title">Latest tickets</h2>
+    <a href="issuedticket">View all tickets</a>
 </div>
 <div class="table-card">
     @if (ticketsLoading)
     {
-        <p class="table-note">Loading...</p>
+        <p class="table-note">Loading tickets</p>
     }
     else if (tickets is null)
     {
@@ -57,7 +91,7 @@
     }
     else if (tickets.Count == 0)
     {
-        <p class="table-note">No tickets recorded yet.</p>
+        <p class="table-note">No tickets recorded yet</p>
     }
     else
     {
@@ -66,7 +100,8 @@
                 <tr>
                     <th>TCT No.</th>
                     <th>Driver</th>
-                    <th>Date Recorded</th>
+                    <th>Plate No.</th>
+                    <th>Date recorded</th>
                     <th>Status</th>
                 </tr>
             </thead>
@@ -74,8 +109,9 @@
                 @foreach (var ticket in DashboardSummary.Latest(tickets, 5))
                 {
                     <tr>
-                        <td class="fw-semibold">@ticket.TctNo</td>
+                        <td>@ticket.TctNo</td>
                         <td>@ticket.FirstName @ticket.LastName</td>
+                        <td><Plate Number="@ticket.VehicleDescription?.PlateNo" /></td>
                         <td>@ticket.DateRecord</td>
                         <td><StatusBadge Status="@(ticket.IsSettled ? "Settled" : "Unsettled")" /></td>
                     </tr>

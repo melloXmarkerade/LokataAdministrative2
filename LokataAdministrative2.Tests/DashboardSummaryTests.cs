@@ -74,6 +74,64 @@ namespace LokataAdministrative2.Tests
             Assert.That(DashboardSummary.Latest(null, 3), Is.Empty);
         }
 
+        private static readonly DateTime Today = new(2026, 12, 23);
+
+        [Test]
+        public void Tickets_are_counted_on_the_day_they_were_recorded()
+        {
+            var tickets = new List<CitationDto>
+            {
+                new() { DateRecord = "2026-12-23" },
+                new() { DateRecord = "2026-12-23", IsSettled = true },
+                new() { DateRecord = "2026-12-21" },
+                new() { DateRecord = "2026-12-20" },
+                new() { DateRecord = "2026-12-24" },
+                new() { DateRecord = "soon" },
+                new()
+            };
+
+            Assert.That(DashboardSummary.TicketsPerDay(tickets, Today, 3), Is.EqualTo(new[]
+            {
+                new DayCount(new(2026, 12, 21), 1, 0),
+                new DayCount(new(2026, 12, 22), 0, 0),
+                new DayCount(new(2026, 12, 23), 1, 1)
+            }));
+            Assert.That(DashboardSummary.UndatedTickets(tickets), Is.EqualTo(2));
+            Assert.That(DashboardSummary.TicketsPerDay(null, Today, 3), Is.Null);
+        }
+
+        private static VehicleDto HeldAt(string? area) => new() { IsImpounded = true, Location = area is null ? null : new() { ImpoundingArea = area } };
+
+        [Test]
+        public void Held_vehicles_are_grouped_by_area_with_the_fullest_first()
+        {
+            var claimed = HeldAt("North");
+            claimed.IsImpounded = false;
+            var vehicles = new List<VehicleDto> { HeldAt("North"), claimed, HeldAt("South"), HeldAt("South"), HeldAt(null) };
+
+            Assert.That(DashboardSummary.VehiclesPerArea(vehicles, 5), Is.EqualTo(new[]
+                { new AreaCount("South", 2), new AreaCount("No area set", 1), new AreaCount("North", 1) }));
+            Assert.That(DashboardSummary.VehiclesPerArea(null, 5), Is.Null);
+        }
+
+        [Test]
+        public void Areas_that_do_not_fit_are_added_up_so_no_vehicle_goes_missing()
+        {
+            var vehicles = new[] { "A", "A", "A", "B", "B", "C", "D" }.Select(HeldAt).ToList();
+
+            Assert.That(DashboardSummary.VehiclesPerArea(vehicles, 3), Is.EqualTo(new[]
+                { new AreaCount("A", 3), new AreaCount("B", 2), new AreaCount("Other areas", 2) }));
+        }
+
+        [TestCase(0, 1, 1)]
+        [TestCase(3, 1, 3)]
+        [TestCase(5, 1, 5)]
+        [TestCase(7, 2, 8)]
+        [TestCase(23, 5, 25)]
+        [TestCase(140, 50, 150)]
+        public void The_chart_axis_uses_round_steps_that_fit_the_tallest_day(int max, int step, int top)
+            => Assert.That(DashboardSummary.Scale(max), Is.EqualTo((step, top)));
+
         [Test]
         public async Task A_refused_request_loads_nothing()
         {

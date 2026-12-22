@@ -55,26 +55,26 @@
             <div class="modal-dialog modal-lg modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">Account Details</h5>
+                        <h5 class="modal-title">Account details</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @onclick=AccountCloseDialog></button>
                     </div>
                     <div class="modal-body">
                         <div class="row">
                             <div class="col-md-4 mb-3">
-                                <label class="form-label">First Name</label>
+                                <label class="form-label">First name</label>
                                 <InputText class="form-control" @bind-Value="admin.FirstName" required></InputText>
                                 <ValidationMessage For="@(() => admin.FirstName)"></ValidationMessage>
                             </div>
 
                             <div class="col-md-4 mb-3">
-                                <label class="form-label">Last Name</label>
+                                <label class="form-label">Last name</label>
                                 <InputText class="form-control" @bind-Value="admin.LastName" required></InputText>
                                 <ValidationMessage For="@(() => admin.LastName)"></ValidationMessage>
                             </div>
                         </div>
                         <div class="row">
                             <div class="col-md-4 mb-3">
-                                <label class="form-label">Government Id</label>
+                                <label class="form-label">Government ID</label>
                                 <InputText class="form-control" @bind-Value="admin.GovernmentId" required></InputText>
                                 <ValidationMessage For="@(() => admin.GovernmentId)"></ValidationMessage>
                             </div>
@@ -93,7 +93,7 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-primary" @onclick=@(async ()=> await UpdateAccount())>Update Account</button>
+                        <button type="button" class="btn btn-primary" @onclick=@(async ()=> await UpdateAccount())>Save changes</button>
                     </div>
                 </div>
             </div>
@@ -151,7 +151,7 @@
 
         await Swal.FireAsync(new SweetAlertOptions
         {
-                Title = "Update Success",
+                Title = "Changes saved",
                 Icon = SweetAlertIcon.Success
         });
 
