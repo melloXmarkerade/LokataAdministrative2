@@ -238,6 +238,14 @@ namespace LokataAdministrative2.Pages.AdminPage
 
         private void ViolationFeeClicked(ChangeEventArgs violationFeeEvent)
         {
+            // Back on "-- Select Offense --"
+            if (violationFeeEvent.Value!.ToString() is "" or "0")
+            {
+                userViolation.Offense = null;
+                userViolation.Fine = 0;
+                return;
+            }
+
             userViolation.Offense = violationFeeEvent.Value!.ToString()![..1];
             userViolation.Fine = Double.Parse(violationFeeEvent.Value!.ToString()![3..]);
             this.StateHasChanged();

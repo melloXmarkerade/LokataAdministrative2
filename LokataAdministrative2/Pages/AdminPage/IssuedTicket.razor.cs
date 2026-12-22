@@ -49,7 +49,7 @@ namespace LokataAdministrative2.Pages.AdminPage
         TowingRateDto? towingRate;
         ImpoundedAreaDto? impoundingArea;
         PaymentSummaryDto? paymentSummary;
-        ViolationDto? violationTemp;
+        ViolationDto? violationTemp = new();
 
         private void ShowViolationPopup() => ViolationPopup = true;
         private void ClosePaymentSummary() => PaymentSummaryPopup = false;
@@ -256,6 +256,14 @@ namespace LokataAdministrative2.Pages.AdminPage
 
         private void ViolationFeeClicked(ChangeEventArgs violationFeeEvent)
         {
+            // Back on "-- Select Offense --"
+            if (violationFeeEvent.Value!.ToString() is "" or "0")
+            {
+                Violation.Offense = null;
+                Violation.Fine = 0;
+                return;
+            }
+
             Violation.Offense = violationFeeEvent.Value!.ToString()![..1];
             Violation.Fine = Double.Parse(violationFeeEvent.Value!.ToString()![3..]);
             this.StateHasChanged();
