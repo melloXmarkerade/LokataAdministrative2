@@ -43,6 +43,17 @@ namespace LokataAdministrative2.Pages.AdminPage
         private async Task UpdateImpoundedArea()
         {
             var selectedArea = impoundingAreas.Find(e => e.ImpoundingArea == ImpoundingAreaSelected);
+            if (selectedArea is null)
+            {
+                await Swal.FireAsync(new SweetAlertOptions
+                {
+                    Title = "Select an impounding area first.",
+                    Icon = SweetAlertIcon.Info
+                });
+
+                return;
+            }
+
             token = await tokenProvider.GetTokenAsync();
 
             try

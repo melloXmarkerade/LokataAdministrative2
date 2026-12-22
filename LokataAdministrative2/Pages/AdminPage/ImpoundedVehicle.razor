@@ -87,6 +87,7 @@
                                         <label class="form-label fw-bold">Impounding Area</label>
                                         <InputSelect ValueExpression="@(() => ImpoundingAreaSelected)"
                                                      Value="ImpoundingAreaSelected" class="form-select" ValueChanged="@((string value) => ImpoundingAreaOnValueChanged(value))">
+                                            <option value="">-- Select Impounded Area --</option>
                                             @foreach (var item in impoundingAreas)
                                             {
                                                 <option value="@item.ImpoundingArea">@item.ImpoundingArea</option>
