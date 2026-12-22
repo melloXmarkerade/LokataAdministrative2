@@ -108,9 +108,27 @@ namespace LokataAdministrative2.Pages.AdminPage
                 Message = $"Your vehicle with a plate no. {Vehicle.PlateNo} has been claimed."
             };
 
-            await Task.WhenAll(notificationClient.PostRequest(notif, token), citationClient.PutRequest(citation, token));
+            try
+            {
+                await citationClient.PutRequest(citation, token);
+            }
+            catch (HttpRequestException)
+            {
+                Vehicle.IsImpounded = true;
+                Vehicle.Status = nameof(VehicleStatus.Unsettled);
+
+                await Swal.FireAsync(new SweetAlertOptions
+                {
+                    Title = "Not saved. Please sign in again and retry.",
+                    Icon = SweetAlertIcon.Error
+                });
+
+                return;
+            }
+
             await Task.Delay(2000);
             await vehicleImpoundedClient.PutRequest(Vehicle, token);
+            await notificationClient.PostRequest(notif, token);
 
             await Swal.FireAsync(new SweetAlertOptions
             {

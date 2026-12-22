@@ -25,7 +25,8 @@ namespace LokataAdministrative2.Services
         public async Task PutRequest(CitationDto dto, string token)
         {
             AuthenticateToken(token);
-            await citationClient.PutAsJsonAsync($"api/Citation/{dto.Id}", dto);
+            var response = await citationClient.PutAsJsonAsync($"api/Citation/{dto.Id}", dto);
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task DeleteRequest(string id, string token)
@@ -74,7 +75,7 @@ namespace LokataAdministrative2.Services
         {
             AuthenticateToken(token);
             var response = await citationClient.GetAsync($"api/Citation/tctno/{tctNo}");
-            if (!response.IsSuccessStatusCode)
+            if (!response.IsSuccessStatusCode || response.StatusCode == System.Net.HttpStatusCode.NoContent)
                 return null;
 
             return await response.Content.ReadFromJsonAsync<CitationDto>();

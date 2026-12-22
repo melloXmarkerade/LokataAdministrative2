@@ -1,22 +1,20 @@
-﻿using CurrieTechnologies.Razor.SweetAlert2;
+using CurrieTechnologies.Razor.SweetAlert2;
 using LokataAdministrative2.Models;
 using LokataAdministrative2.Models.Users;
+using LokataAdministrative2.Services.Review;
 
 namespace LokataAdministrative2.Pages.UserPage
 {
     public partial class UserSubmittedReciept
     {
         private List<UserReceipt> Receipts { get; set; } = new();
-        private UserRequirement UserReq { get; set; } = new();
+        private UserRequirement? UserReq { get; set; }
         private UserReceipt Receipt { get; set; } = new();
         private string InputText { get; set; } = string.Empty;
         private bool ReceiptPopup { get; set; } = false;
 
-        bool subjectForImpound = false;
         string token = string.Empty;
         CitationDto? citation;
-        FileRequirement approvedReceipt = new();
-        FileRequirement declinedReceipt = new();
 
         protected override async Task OnInitializedAsync()
         {
@@ -26,52 +24,49 @@ namespace LokataAdministrative2.Pages.UserPage
 
         private async Task ViewReceipt(UserReceipt receipt)
         {
+            InputText = string.Empty;
+            citation = await citationClient.GetByTctNo(receipt.TctNo, token);
             UserReq = await userRequirement.GetByTctNo(receipt.TctNo, token);
-            Receipt = receipt;
-            subjectForImpound = await vehicleImpoundedClient.CheckTctNoHasImpoundVehicle(Receipt.TctNo);
+            Receipt = ReceiptReview.Copy(receipt);
             ReceiptPopup = true;
         }
 
         private async Task ApproveReceipt(FileRequirement receipt)
         {
-            if (UserReq.Id is null && subjectForImpound == true)
+            var message = ReceiptReview.CheckApprove(receipt, citation, UserReq) switch
+            {
+                ApproveBlock.TicketMissing => "Ticket could not be loaded.",
+                ApproveBlock.NoFile => "No file was uploaded with this receipt.",
+                ApproveBlock.DocumentsMissing => "The owner hasn't submitted the requirements.",
+                ApproveBlock.DocumentsNotApproved => "Approve the submitted requirements first.",
+                _ => null
+            };
+
+            if (message is not null)
             {
                 await Swal.FireAsync(new SweetAlertOptions
                 {
                     Title = "Receipt Info",
-                    Text = "Owner didn't submitted a requirements.",
+                    Text = message,
                     Icon = SweetAlertIcon.Info
                 });
 
                 return;
             }
 
-            if (!subjectForImpound)
-            {
-                approvedReceipt = receipt;
-                receipt.IsApproved = true;
-                return;
-            }
+            receipt.IsApproved = true;
+            receipt.IsDeclined = false;
+        }
 
-            await CheckApproveRequirements(receipt);
-        }            
-
-        async void DeclineReceipt(FileRequirement receipt)
+        private static void DeclineReceipt(FileRequirement receipt)
         {
-            if(UserReq.Id is null)
-            {
-                declinedReceipt = receipt;
-                receipt.IsDeclined = true;
-            } 
-            else
-                await CheckApproveRequirements(receipt);
+            receipt.IsDeclined = true;
+            receipt.IsApproved = false;
         }
 
         public async Task SendNotification()
         {
-            citation = await citationClient.GetByTctNo(Receipt.TctNo!, token);
-
-            if (Receipt.Receipt!.IsApproved == false && Receipt.Receipt.IsDeclined == false)
+            if (Receipt.Receipt is not { } file || (!file.IsApproved && !file.IsDeclined))
             {
                 await Swal.FireAsync(new SweetAlertOptions
                 {
@@ -82,24 +77,32 @@ namespace LokataAdministrative2.Pages.UserPage
                 return;
             }
 
-            var notif = new NotificationDto
+            try
             {
-                Email = Receipt.Email!,
-                Message = InputText
-            };
+                await userReceipt.PutRequest(Receipt, token);
 
-            var userRec = new UserReceipt
+                if (ReceiptReview.SettlesTicket(file, citation))
+                {
+                    citation!.IsSettled = true;
+                    await citationClient.PutRequest(citation, token);
+                }
+            }
+            catch (HttpRequestException)
             {
-                Id = Receipt.Id,
-                Email = Receipt?.Email!,
-                LicenseNo = Receipt!.LicenseNo,
-                DateSubmitted = Receipt.DateSubmitted,
-                TctNo = Receipt.TctNo
-            };
+                await Swal.FireAsync(new SweetAlertOptions
+                {
+                    Title = "Not saved. Please sign in again and retry.",
+                    Icon = SweetAlertIcon.Error
+                });
 
-            CheckFileUrl(userRec);
-            await CheckCitationReceiptIsImpounded();
-            await Task.WhenAll(userReceipt.PutRequest(userRec, token), notificationClient.PostRequest(notif, token));
+                return;
+            }
+
+            await notificationClient.PostRequest(new NotificationDto { Email = Receipt.Email, Message = InputText }, token);
+
+            var index = Receipts.FindIndex(r => r.Id == Receipt.Id);
+            if (index >= 0)
+                Receipts[index] = Receipt;
 
             await Swal.FireAsync(new SweetAlertOptions
             {
@@ -110,38 +113,9 @@ namespace LokataAdministrative2.Pages.UserPage
             ReceiptPopup = false;
         }
 
-        private async Task CheckCitationReceiptIsImpounded()
-        {
-            if (!citation!.VehicleDescription!.IsImpounded)
-            {
-                citation.IsSettled = true;
-                await citationClient.PutRequest(citation, token);
-            }
-        }
+        static bool IsApproved(FileRequirement receipt) => receipt.IsApproved;
 
-        private void CheckFileUrl(UserReceipt userRec)
-        {
-            if (approvedReceipt.FileUrl == string.Empty)
-                userRec.Receipt = declinedReceipt;
-            else
-                userRec.Receipt = approvedReceipt;
-        }
-
-        static bool IsApproved(FileRequirement receipt)
-        {
-            if (receipt.IsApproved)
-                return true;
-            else
-                return false;
-        }
-
-        static bool IsDeclined(FileRequirement receipt)
-        {
-            if (receipt.IsDeclined)
-                return true;
-            else
-                return false;
-        }
+        static bool IsDeclined(FileRequirement receipt) => receipt.IsDeclined;
 
         private static string GetStatus(FileRequirement req)
         {
@@ -153,31 +127,6 @@ namespace LokataAdministrative2.Pages.UserPage
                 return "Pending";
         }
 
-        private void ReceiptCloseDialog()
-        {
-            UserReq = null!;
-            Receipt = null!;
-            ReceiptPopup = false;
-        }
-
-        private async Task CheckApproveRequirements(FileRequirement receipt)
-        {
-            var isApproved = UserReq!.Requirements!.All(r => r.IsApproved == true);
-
-            if (isApproved)
-            {
-                approvedReceipt = receipt;
-                receipt.IsApproved = true;
-            }
-            else
-            {
-                await Swal.FireAsync(new SweetAlertOptions
-                {
-                    Title = "Requirements Pending",
-                    Text = "Submitted requirements should be approve.",
-                    Icon = SweetAlertIcon.Info
-                });
-            }
-        }
+        private void ReceiptCloseDialog() => ReceiptPopup = false;
     }
 }

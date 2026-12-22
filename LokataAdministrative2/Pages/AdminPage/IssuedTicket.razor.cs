@@ -297,7 +297,20 @@ namespace LokataAdministrative2.Pages.AdminPage
             Citation.Address.City = CitySelectedOption;
             Citation.Address.Barangay = BarangaySelectedOption;
 
-            await citationClient.PutRequest(Citation, token);
+            try
+            {
+                await citationClient.PutRequest(Citation, token);
+            }
+            catch (HttpRequestException)
+            {
+                await Swal.FireAsync(new SweetAlertOptions
+                {
+                    Title = "Not saved. Please sign in again and retry.",
+                    Icon = SweetAlertIcon.Error
+                });
+
+                return;
+            }
 
             await Swal.FireAsync(new SweetAlertOptions
             {
