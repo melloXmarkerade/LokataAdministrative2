@@ -32,7 +32,8 @@ namespace LokataAdministrative2.Services.AdminClient
         public async Task PutRequest(UserRequirement dto, string token)
         {
             AuthenticateToken(token);
-            await userRequirements.PutAsJsonAsync($"api/usersubmission/requirements/{dto.Id}", dto);
+            var response = await userRequirements.PutAsJsonAsync($"api/usersubmission/requirements/{dto.Id}", dto);
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task DeleteRequest(string id, string token)
