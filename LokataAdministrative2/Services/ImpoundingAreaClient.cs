@@ -23,19 +23,22 @@ namespace LokataAdministrative2.Services
         public async Task PostRequest(ImpoundedAreaDto dto, string token)
         {
             AuthenticateToken(token);
-            await impoundingService.PostAsJsonAsync("api/tracking", dto);
+            var response = await impoundingService.PostAsJsonAsync("api/tracking", dto);
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task PutRequest(ImpoundedAreaDto dto, string token)
         {
             AuthenticateToken(token);
-            await impoundingService.PutAsJsonAsync($"api/tracking/{dto.Id}", dto);
+            var response = await impoundingService.PutAsJsonAsync($"api/tracking/{dto.Id}", dto);
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task DeleteRequest(string id, string token)
         {
             AuthenticateToken(token);
-            await impoundingService.DeleteAsync($"api/tracking/{id}");
+            var response = await impoundingService.DeleteAsync($"api/tracking/{id}");
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task<ImpoundedAreaDto?> GetRequestById(string id, string token)
@@ -51,9 +54,9 @@ namespace LokataAdministrative2.Services
         {
             AuthenticateToken(token);
             var response = await impoundingService.GetAsync("api/tracking");
-            if (!response.IsSuccessStatusCode) return null;
+            if (!response.IsSuccessStatusCode) return new();
 
-            return response.Content.ReadFromJsonAsync<List<ImpoundedAreaDto>>().Result!;
+            return await response.Content.ReadFromJsonAsync<List<ImpoundedAreaDto>>() ?? new();
         }
     }
 }
