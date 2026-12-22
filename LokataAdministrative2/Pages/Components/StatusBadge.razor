@@ -1,0 +1,12 @@
+<span class="status @Tone">@Status</span>
+
+@code {
+    [Parameter, EditorRequired] public string? Status { get; set; }
+
+    private string Tone => Status switch
+    {
+        "Settled" or "Approved" => "status-good",
+        "Unsettled" or "Declined" => "status-bad",
+        _ => "status-wait"
+    };
+}

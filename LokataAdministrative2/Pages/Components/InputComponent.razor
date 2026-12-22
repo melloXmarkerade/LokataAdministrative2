@@ -1,7 +1,7 @@
 ﻿@inherits InputBase<string?>
 
 <div>
-    <label class="form-label fw-bold">@Label</label>
+    <label class="form-label">@Label</label>
     <InputText type="@Type" class="form-control" style="@Style" @bind-Value="Value" DisplayName="@NameDisplay" required></InputText>
     <ValidationMessage For="@(() => Value)"></ValidationMessage>
 </div>

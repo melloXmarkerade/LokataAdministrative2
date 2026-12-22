@@ -1,13 +1,25 @@
-﻿<CascadingAuthenticationState>
+<CascadingAuthenticationState>
 <Router AppAssembly="@typeof(App).Assembly">
     <Found Context="routeData">
-        <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+        <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
+            <NotAuthorized>
+                <div class="message-card" role="alert">
+                    <h1>You can't open this page</h1>
+                    <p>Sign in with an account that has access to it.</p>
+                    <a class="btn btn-primary" href="/">Go to sign in</a>
+                </div>
+            </NotAuthorized>
+        </AuthorizeRouteView>
         <FocusOnNavigate RouteData="@routeData" Selector="h1" />
     </Found>
     <NotFound>
         <PageTitle>Not found</PageTitle>
         <LayoutView Layout="@typeof(MainLayout)">
-            <p role="alert">Sorry, there's nothing at this address.</p>
+            <div class="message-card" role="alert">
+                <h1>Page not found</h1>
+                <p>Sorry, there's nothing at this address.</p>
+                <a class="btn btn-primary" href="index">Go to dashboard</a>
+            </div>
         </LayoutView>
     </NotFound>
 </Router>

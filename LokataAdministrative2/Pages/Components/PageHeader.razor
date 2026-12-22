@@ -1,0 +1,22 @@
+<PageTitle>@Title - LOKATA</PageTitle>
+
+<div class="page-header">
+    <div>
+        <h1>@Title</h1>
+        @if (!string.IsNullOrEmpty(Subtitle))
+        {
+            <p>@Subtitle</p>
+        }
+    </div>
+    @if (ChildContent is not null)
+    {
+        <div class="page-actions">@ChildContent</div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+    [Parameter] public string? Subtitle { get; set; }
+    /// <summary>Buttons shown on the right of the title.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

@@ -4,27 +4,45 @@
 @inject SweetAlertService Swal
 @* @attribute [Authorize(Roles = "SuperAdmin, Admin")] *@
 
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
+<div class="shell">
+    <aside class="sidebar @(menuOpen ? "open" : "")">
+        <NavMenu OnNavigate="CloseMenu" />
+    </aside>
+
+    @if (menuOpen)
+    {
+        <div class="menu-shade" @onclick="CloseMenu"></div>
+    }
 
     <main>
-        <div class="top-row px-4">
+        <header class="topbar">
+            <button type="button" class="btn btn-quiet menu-button" aria-label="Menu" aria-expanded="@(menuOpen ? "true" : "false")" @onclick="ToggleMenu">
+                <Icon Name="menu" />
+            </button>
+
+            <AuthorizeView>
+                <Authorized>
+                    <div class="who">
+                        <strong>@context.User.Identity!.Name</strong>
+                        <small>@(context.User.IsInRole("SuperAdmin") ? "Super Admin" : "Admin")</small>
+                    </div>
+                </Authorized>
+            </AuthorizeView>
+
             <AuthorizeView Roles="Admin">
                 <Authorized>
-                    <div><button class="btn btn-outline-primary" @onclick="ViewProfile">View Profile</button></div>
+                    <button type="button" class="btn btn-quiet" aria-label="View profile" @onclick="ViewProfile"><Icon Name="user" /> <span class="button-text">Profile</span></button>
                 </Authorized>
             </AuthorizeView>
 
             <AuthorizeView>
                 <Authorized>
-                    <NavLink @onclick="Logout" class="btn btn-outline-primary">Sign Out</NavLink>
+                    <button type="button" class="btn btn-quiet" aria-label="Sign out" @onclick="Logout"><Icon Name="signout" /> <span class="button-text">Sign out</span></button>
                 </Authorized>
             </AuthorizeView>
-        </div>
+        </header>
 
-        <article class="content px-4">
+        <article>
             @Body
         </article>
     </main>
@@ -43,39 +61,39 @@
                     <div class="modal-body">
                         <div class="row">
                             <div class="col-md-4 mb-3">
-                                <label class="form-label fw-bold">First Name</label>
+                                <label class="form-label">First Name</label>
                                 <InputText class="form-control" @bind-Value="admin.FirstName" required></InputText>
                                 <ValidationMessage For="@(() => admin.FirstName)"></ValidationMessage>
                             </div>
 
                             <div class="col-md-4 mb-3">
-                                <label class="form-label fw-bold">Last Name</label>
+                                <label class="form-label">Last Name</label>
                                 <InputText class="form-control" @bind-Value="admin.LastName" required></InputText>
                                 <ValidationMessage For="@(() => admin.LastName)"></ValidationMessage>
                             </div>
                         </div>
                         <div class="row">
                             <div class="col-md-4 mb-3">
-                                <label class="form-label fw-bold">Government Id</label>
+                                <label class="form-label">Government Id</label>
                                 <InputText class="form-control" @bind-Value="admin.GovernmentId" required></InputText>
                                 <ValidationMessage For="@(() => admin.GovernmentId)"></ValidationMessage>
                             </div>
 
                             <div class="col-md-4 mb-3">
-                                <label class="form-label fw-bold">Username</label>
+                                <label class="form-label">Username</label>
                                 <InputText class="form-control" @bind-Value="admin.Username" required></InputText>
                                 <ValidationMessage For="@(() => admin.Username)"></ValidationMessage>
                             </div>
 
                             <div class="col-md-4 mb-3">
-                                <label class="form-label fw-bold">Password</label>
+                                <label class="form-label">Password</label>
                                 <InputText class="form-control" @bind-Value="admin.Password" placeholder="Leave blank to keep it"></InputText>
                                 <ValidationMessage For="@(() => admin.Password)"></ValidationMessage>
                             </div>
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-success" @onclick=@(async ()=> await UpdateAccount())>Update Account</button>
+                        <button type="button" class="btn btn-primary" @onclick=@(async ()=> await UpdateAccount())>Update Account</button>
                     </div>
                 </div>
             </div>
@@ -84,6 +102,11 @@
 }
 
 @code {
+    private bool menuOpen;
+
+    private void ToggleMenu() => menuOpen = !menuOpen;
+
+    private void CloseMenu() => menuOpen = false;
 
     private async Task Logout()
     {

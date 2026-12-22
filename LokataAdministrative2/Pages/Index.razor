@@ -1,11 +1,86 @@
-﻿@page "/index"
-@using LokataAdministrative2.Models.Users
+@page "/index"
+@attribute [Authorize(Roles = "SuperAdmin, Admin")]
 
-<PageTitle>Dashboard</PageTitle>
+<PageHeader Title="Dashboard" Subtitle="@($"Welcome back, {user.Identity?.Name}.")">
+    <AuthorizeView Roles="Admin">
+        <a class="btn btn-primary" href="issuedTicketPage"><Icon Name="plus" /> Record ticket</a>
+    </AuthorizeView>
+</PageHeader>
 
-<AuthorizeView>
-    <Authorized>
-        <h1>Hello, @context.User.Identity!.Name</h1>
-        Welcome to LOKATA Admin Website.
-    </Authorized>
-</AuthorizeView>
+<div class="stat-grid">
+    @foreach (var card in cards)
+    {
+        <a class="stat-card" href="@card.Href">
+            <span class="stat-icon @card.Tone"><Icon Name="@card.Icon" /></span>
+            <span>
+                @if (card.Loading)
+                {
+                    <span class="stat-value stat-loading" aria-label="Loading"></span>
+                }
+                else if (card.Count is null)
+                {
+                    <span class="stat-value" title="Could not be loaded" aria-label="Could not be loaded">–</span>
+                }
+                else
+                {
+                    <span class="stat-value">@card.Count</span>
+                }
+                <span class="stat-label">@card.Label</span>
+            </span>
+        </a>
+    }
+</div>
+
+<h2 class="section-title">Quick access</h2>
+<div class="shortcut-grid">
+    @foreach (var item in MenuItems.For(user).Where(item => item != MenuItems.Dashboard))
+    {
+        <a class="shortcut" href="@item.Href">
+            <Icon Name="@item.Icon" />
+            <span>@item.Label</span>
+        </a>
+    }
+</div>
+
+<div class="section-row">
+    <h2 class="section-title">Recent tickets</h2>
+    <a href="issuedticket">View all</a>
+</div>
+<div class="table-card">
+    @if (ticketsLoading)
+    {
+        <p class="table-note">Loading...</p>
+    }
+    else if (tickets is null)
+    {
+        <p class="table-note">Tickets could not be loaded. Sign in again if this keeps happening.</p>
+    }
+    else if (tickets.Count == 0)
+    {
+        <p class="table-note">No tickets recorded yet.</p>
+    }
+    else
+    {
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>TCT No.</th>
+                    <th>Driver</th>
+                    <th>Date Recorded</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var ticket in DashboardSummary.Latest(tickets, 5))
+                {
+                    <tr>
+                        <td class="fw-semibold">@ticket.TctNo</td>
+                        <td>@ticket.FirstName @ticket.LastName</td>
+                        <td>@ticket.DateRecord</td>
+                        <td><StatusBadge Status="@(ticket.IsSettled ? "Settled" : "Unsettled")" /></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
