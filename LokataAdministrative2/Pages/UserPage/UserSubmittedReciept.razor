@@ -3,10 +3,11 @@
 @inject INotificationClient notificationClient;
 @inject SweetAlertService Swal
 
-<h2>Submitted Reciepts</h2>
+<PageHeader Title="Submitted Receipts" />
 
 
-<table class="table table-hover mb-3">
+<div class="table-card">
+<table class="table table-hover">
     <thead>
         <tr>
             <th>No.</th>
@@ -23,12 +24,13 @@
                 <td>@req.Email</td>
                 <td>@req.DateSubmitted</td>
                 <td>
-                    <a class="btn btn-primary btn-sm" @onclick="(async () => await ViewReceipt(req))"><i class="oi oi-eye"></i></a>
+                    <button type="button" class="btn btn-icon" title="View" aria-label="View" @onclick="(async () => await ViewReceipt(req))"><Icon Name="eye" /></button>
                 </td>
             </tr>
         }
     </tbody>
 </table>
+</div>
 @if (ReceiptPopup)
 {
     <div class="modal" tabindex="-1" style="display:block">
@@ -67,20 +69,20 @@
                                 <tr>
                                     <td>1</td>
                                     <td><a href="@($"{Receipt.Receipt!.FileUrl}")" target="_blank">@Receipt.Receipt!.FileName</a></td>
-                                    <td>@(GetStatus(Receipt.Receipt))</td>
+                                    <td><StatusBadge Status="@GetStatus(Receipt.Receipt)" /></td>
                                     <td>
                                         @if (!IsApproved(Receipt.Receipt) && !IsDeclined(Receipt.Receipt))
                                         {
-                                            <a class="btn btn-sm" @onclick="(() => ApproveReceipt(Receipt.Receipt))"><i class="oi oi-circle-check" style="color: green;"></i></a>
-                                            <a class="btn btn-sm" @onclick="(() => DeclineReceipt(Receipt.Receipt))"><i class="oi oi-circle-x" style="color: red;"></i></a>
+                                            <button type="button" class="btn btn-icon btn-icon-good" title="Approve" aria-label="Approve" @onclick="(() => ApproveReceipt(Receipt.Receipt))"><Icon Name="check" /></button>
+                                            <button type="button" class="btn btn-icon btn-icon-danger" title="Decline" aria-label="Decline" @onclick="(() => DeclineReceipt(Receipt.Receipt))"><Icon Name="x" /></button>
                                         }
                                         @if (IsApproved(Receipt.Receipt))
                                         {
-                                            <a class="btn btn-sm" disabled><i class="oi oi-circle-check" style="color: green;"></i></a>
+                                            <span class="review-done text-good"><Icon Name="check" /></span>
                                         }
                                         @if (IsDeclined(Receipt.Receipt))
                                         {
-                                            <a class="btn btn-sm" disabled><i class="oi oi-circle-x" style="color: red;"></i></a>
+                                            <span class="review-done text-bad"><Icon Name="x" /></span>
                                         }
 
                                     </td>
@@ -93,7 +95,7 @@
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-success" @onclick="SendNotification">Send</button>
+                    <button type="button" class="btn btn-primary" @onclick="SendNotification">Send</button>
                 </div>
             </div>
         </div>

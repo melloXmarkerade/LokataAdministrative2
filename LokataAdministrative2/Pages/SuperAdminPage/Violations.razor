@@ -3,9 +3,11 @@
 @inject SweetAlertService Swal
 
 
-<h2>Violations</h2>
-<button class="btn btn-primary mb-3" @onclick="AddViolation">Add Violation</button>
-<table class="table table-hover mb-3">
+<PageHeader Title="Violations">
+    <button type="button" class="btn btn-primary" @onclick="AddViolation"><Icon Name="plus" /> Add Violation</button>
+</PageHeader>
+<div class="table-card">
+<table class="table table-hover">
     <thead>
         <tr>
             <th>No.</th>
@@ -22,12 +24,13 @@
                 <td>@violation.Category</td>
                 <td>@violation.Name</td>
                 <td>
-                    <a class="btn btn-primary btn-sm" @onclick="(() => ViewViolation(violation))"><i class="oi oi-eye"></i></a>
+                    <button type="button" class="btn btn-icon" title="View" aria-label="View" @onclick="(() => ViewViolation(violation))"><Icon Name="eye" /></button>
                 </td>
             </tr>
         }
     </tbody>
 </table>
+</div>
 
 @if (ViewViolationPopup)
 {
@@ -43,35 +46,35 @@
                     <div class="modal-body">
                         <div class="row">
                             <div class="col-md mb-3">
-                                <label class="form-label fw-bold">Category</label>
+                                <label class="form-label">Category</label>
                                 <InputText class="form-control" @bind-Value="Violation!.Category"></InputText>
                                 <ValidationMessage For="@(() => Violation!.Category)"></ValidationMessage>
                             </div>
                         </div>
                         <div class="row">
                             <div class="col-md mb-3">
-                                <label class="form-label fw-bold">Name</label>
+                                <label class="form-label">Name</label>
                                 <InputText class="form-control" @bind-Value="Violation.Name"></InputText>
                                 <ValidationMessage For="@(() => Violation!.Name)"></ValidationMessage>
                             </div>
                         </div>
                         <div class="row">
                             <div class="col-md mb-3">
-                                <label class="form-label fw-bold">1st Offense</label>
+                                <label class="form-label">1st Offense</label>
                                 <InputText class="form-control" @bind-Value="FirstOffense"></InputText>
                                 <ValidationMessage For="@(() => Violation!.ViolationFees!.FirstOffense)"></ValidationMessage>
                             </div>
                         </div>
                         <div class="row">
                             <div class="col-md mb-3">
-                                <label class="form-label fw-bold">2nd Offense</label>
+                                <label class="form-label">2nd Offense</label>
                                 <InputText class="form-control" @bind-Value="SecondOffense"></InputText>
                                 <ValidationMessage For="@(() => Violation!.ViolationFees!.SecondOffense)"></ValidationMessage>
                             </div>
                         </div>
                         <div class="row">
                             <div class="col-md mb-3">
-                                <label class="form-label fw-bold">3rd Offense</label>
+                                <label class="form-label">3rd Offense</label>
                                 <InputText class="form-control" @bind-Value="ThirdOffense"></InputText>
                                 <ValidationMessage For="@(() => Violation!.ViolationFees!.ThirdOffense)"></ValidationMessage>
                             </div>
@@ -80,11 +83,11 @@
                     <div class="modal-footer">
                         @if (IsSaveViolation)
                         {
-                            <button type="submit" class="btn btn-success">Save Violation</button>
+                            <button type="submit" class="btn btn-primary">Save Violation</button>
                         }
                         else
                         {
-                            <button type="button" class="btn btn-success" @onclick=@(async ()=> await UpdateViolation())>Update Violation</button>
+                            <button type="button" class="btn btn-primary" @onclick=@(async ()=> await UpdateViolation())>Update Violation</button>
                             <button type="button" class="btn btn-danger" @onclick="@(async()=> await DeleteViolation())">Delete Violation</button>
                         }
                     </div>

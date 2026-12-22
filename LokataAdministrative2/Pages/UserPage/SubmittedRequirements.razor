@@ -2,9 +2,10 @@
 @attribute [Authorize(Roles = "Admin")]
 @inject SweetAlertService Swal
 
-<h2 class="mb-5">Submitted Requirements</h2>
+<PageHeader Title="Submitted Requirements" />
 
-<table class="table table-hover mb-3">
+<div class="table-card">
+<table class="table table-hover">
     <thead>
         <tr>
             <th>No.</th>
@@ -21,12 +22,13 @@
                 <td>@req.Email</td>
                 <td>@req.DateSubmitted</td>
                 <td>
-                    <a class="btn btn-primary btn-sm" @onclick="(() => ViewRequirement(req))"><i class="oi oi-eye"></i></a>
+                    <button type="button" class="btn btn-icon" title="View" aria-label="View" @onclick="(() => ViewRequirement(req))"><Icon Name="eye" /></button>
                 </td>
             </tr>
         }
     </tbody>
 </table>
+</div>
 @if(ReqPopup) 
 {
     <div class="modal" tabindex="-1" style="display:block">
@@ -65,20 +67,20 @@
                                     <tr>
                                         <td>@(Requirement.Requirements!.IndexOf(req) + 1)</td>
                                         <td><a href="@($"{req.FileUrl}")" target="_blank">@req.FileName</a></td>
-                                        <td>@(GetStatus(req))</td>
+                                        <td><StatusBadge Status="@GetStatus(req)" /></td>
                                         <td>
                                             @if (!IsApproved(req) && !IsDeclined(req))
                                             {
-                                                <a class="btn btn-sm" @onclick="(() => ApproveRequirement(req))"><i class="oi oi-circle-check" style="color: green;"></i></a>
-                                                <a class="btn btn-sm" @onclick="(() => DeclineRequirement(req))"><i class="oi oi-circle-x" style="color: red;"></i></a>
+                                                <button type="button" class="btn btn-icon btn-icon-good" title="Approve" aria-label="Approve" @onclick="(() => ApproveRequirement(req))"><Icon Name="check" /></button>
+                                                <button type="button" class="btn btn-icon btn-icon-danger" title="Decline" aria-label="Decline" @onclick="(() => DeclineRequirement(req))"><Icon Name="x" /></button>
                                             }
                                             @if (IsApproved(req))
                                             {
-                                                <a class="btn btn-sm" disabled><i class="oi oi-circle-check" style="color: green;"></i></a>
+                                                <span class="review-done text-good"><Icon Name="check" /></span>
                                             }
                                             @if (IsDeclined(req))
                                             {
-                                                <a class="btn btn-sm" disabled><i class="oi oi-circle-x" style="color: red;"></i></a>
+                                                <span class="review-done text-bad"><Icon Name="x" /></span>
                                             }
 
                                         </td>
@@ -91,7 +93,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-success" @onclick="SendNotification">Send</button>
+                    <button type="button" class="btn btn-primary" @onclick="SendNotification">Send</button>
                 </div>
             </div>
         </div>

@@ -3,9 +3,11 @@
 @inject SweetAlertService Swal
 
 
-<h2>Payment Channels</h2>
-<button class="btn btn-primary mb-3" @onclick="AddPaymentChannel">Add Payment Channels</button>
-<table class="table table-hover mb-3">
+<PageHeader Title="Payment Channels">
+    <button type="button" class="btn btn-primary" @onclick="AddPaymentChannel"><Icon Name="plus" /> Add Payment Channels</button>
+</PageHeader>
+<div class="table-card">
+<table class="table table-hover">
     <thead>
         <tr>
             <th>No.</th>
@@ -24,12 +26,13 @@
                 <td>@cha.AccountNo</td>
                 <td>@cha.BankName</td>
                 <td>
-                    <a class="btn btn-primary btn-sm" @onclick="(() => ViewChannel(cha))"><i class="oi oi-eye"></i></a>
+                    <button type="button" class="btn btn-icon" title="View" aria-label="View" @onclick="(() => ViewChannel(cha))"><Icon Name="eye" /></button>
                 </td>
             </tr>
         }
     </tbody>
 </table>
+</div>
 
 @if (ViewChannelPopup)
 {
@@ -45,21 +48,21 @@
                     <div class="modal-body">
                         <div class="row">
                             <div class="col-md mb-3">
-                                <label class="form-label fw-bold">Account Name</label>
+                                <label class="form-label">Account Name</label>
                                 <InputText class="form-control" @bind-Value="Channel!.AccountName"></InputText>
                                 <ValidationMessage For="@(() => Channel!.AccountName)"></ValidationMessage>
                             </div>
                         </div>
                         <div class="row">
                             <div class="col-md mb-3">
-                                <label class="form-label fw-bold">Account No.</label>
+                                <label class="form-label">Account No.</label>
                                 <InputText class="form-control" @bind-Value="Channel!.AccountNo"></InputText>
                                 <ValidationMessage For="@(() => Channel!.AccountNo)"></ValidationMessage>
                             </div>
                         </div>
                         <div class="row">
                             <div class="col-md mb-3">
-                                <label class="form-label fw-bold">Bank Name</label>
+                                <label class="form-label">Bank Name</label>
                                 <InputText class="form-control" @bind-Value="Channel!.BankName"></InputText>
                                 <ValidationMessage For="@(() => Channel!.BankName)"></ValidationMessage>
                             </div>
@@ -68,11 +71,11 @@
                     <div class="modal-footer">
                         @if (IsSaveChannel)
                         {
-                            <button type="submit" class="btn btn-success">Save Channel</button>
+                            <button type="submit" class="btn btn-primary">Save Channel</button>
                         }
                         else
                         {
-                            <button type="button" class="btn btn-success" @onclick=@(async ()=> await UpdateChannel())>Update Channel</button>
+                            <button type="button" class="btn btn-primary" @onclick=@(async ()=> await UpdateChannel())>Update Channel</button>
                             <button type="button" class="btn btn-danger" @onclick="@(async()=> await DeleteChannel())">Delete Channel</button>
                         }
                     </div>

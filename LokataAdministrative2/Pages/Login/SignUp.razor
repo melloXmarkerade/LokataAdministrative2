@@ -2,40 +2,42 @@
 @layout LoginLayout
 @inject SweetAlertService Swal
 
-<div class="d-flex justify-content-center align-items-center vh-100 bg-primary">
-    <div style="width:400px; height:560px" class="border border-dark p-5 rounded bg-white">
+<div class="auth-page">
+    <div class="auth-card">
         <EditForm Model="admin" OnValidSubmit="AdminSignup">
             <DataAnnotationsValidator/>
 
-            <h3 class="text-center">Create Account</h3>
+            <div class="auth-brand"><span>L</span> LOKATA</div>
+            <h1>Create Account</h1>
+            <p>A Super Admin has to approve new accounts.</p>
 
-            <div class="mb-2">
-                <label for="lastName">First name</label>
-                <InputText class="form-control" type="text" @bind-Value="admin.FirstName"/>
-                <ValidationMessage For="@(() => admin.FirstName)"/>
+            <div class="mb-3">
+                <label class="form-label" for="firstName">First name</label>
+                <InputText id="firstName" class="form-control" type="text" @bind-Value="admin.FirstName" />
+                <ValidationMessage For="@(() => admin.FirstName)" />
             </div>
 
-            <div class="mb-2">
-                <label for="firstName">Last name</label>
-                <InputText class="form-control" type="text" @bind-Value="admin.LastName"/>
-                <ValidationMessage For="@(() => admin.LastName)"/>
+            <div class="mb-3">
+                <label class="form-label" for="lastName">Last name</label>
+                <InputText id="lastName" class="form-control" type="text" @bind-Value="admin.LastName" />
+                <ValidationMessage For="@(() => admin.LastName)" />
             </div>
 
-            <div class="mb-2">
-                <label for="firstName">Goverment ID</label>
-                <InputText class="form-control" type="text" @bind-Value="admin.GovernmentId"/>
-                <ValidationMessage For="@(() => admin.GovernmentId)"/>
+            <div class="mb-3">
+                <label class="form-label" for="governmentId">Government ID</label>
+                <InputText id="governmentId" class="form-control" type="text" @bind-Value="admin.GovernmentId" />
+                <ValidationMessage For="@(() => admin.GovernmentId)" />
             </div>
 
-            <div class="mb-2">
-                <label for="username">Username</label>
-                <InputText class="form-control" type="text" @bind-Value="admin.Username" />
+            <div class="mb-3">
+                <label class="form-label" for="username">Username</label>
+                <InputText id="username" class="form-control" type="text" @bind-Value="admin.Username" />
                 <ValidationMessage For="@(() => admin.Username)" />
             </div>
 
-            <div class="mb-5">
-                <label for="password">Password</label>
-                <InputText class="form-control" type="password" @bind-Value="admin.Password" />
+            <div class="mb-3">
+                <label class="form-label" for="password">Password</label>
+                <InputText id="password" class="form-control" type="password" @bind-Value="admin.Password" />
                 <ValidationMessage For="@(() => admin.Password)" />
             </div>
 
@@ -43,9 +45,7 @@
                 <button type="submit" class="btn btn-primary">Create account</button>
             </div>
 
-            <p class="text-end mt-1">
-                Already signup? <a class="ms-2 text-decoration-none" @onclick="NavigateToSignIn">Login</a>
-            </p>
+            <p class="auth-switch">Already have an account? <button type="button" class="btn btn-link" @onclick="NavigateToSignIn">Sign in</button></p>
         </EditForm>
     </div>
 </div>

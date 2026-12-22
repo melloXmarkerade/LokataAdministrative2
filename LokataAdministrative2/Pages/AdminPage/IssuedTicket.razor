@@ -3,21 +3,22 @@
 @inject ICitationClient citationClient;
 @inject SweetAlertService Swal;
 
-<h2>Traffic Citation Tickets</h2>
-
-<AuthorizeView Roles="Admin">
-    <button class="btn btn-primary mb-3" @onclick="TicketIssuePage">Record Ticket</button>
-</AuthorizeView>
+<PageHeader Title="Traffic Citation Tickets">
+    <AuthorizeView Roles="Admin">
+        <button type="button" class="btn btn-primary" @onclick="TicketIssuePage"><Icon Name="plus" /> Record Ticket</button>
+    </AuthorizeView>
+</PageHeader>
 
 @if(citationList is null)
 {
-    <p>Loading..</p>
+    <p class="table-note">Loading...</p>
 }
 else
 {
     <div>
         <SearchBar Items="citationList" OnSearch="UpdateFilteredTicket"></SearchBar>
 
+        <div class="table-card">
         <table class="table table-hover">
             <thead>
                 <tr>
@@ -39,21 +40,14 @@ else
                             <td>@item.TctNo</td>
                             <td>@item.LicenseNo</td>
                             <td>@item.DateRecord</td>
-                            @if (!item.IsSettled)
-                            {
-                                <td><span class="badge text-danger">Unsettled</span></td>
-                            }
-                            else
-                            {
-                                <td><span class="badge text-success">Settled</span></td>
-                            }
+                            <td><StatusBadge Status="@(item.IsSettled ? "Settled" : "Unsettled")" /></td>
                             <td>
                                 <AuthorizeView Roles="Admin">
-                                    <button class="btn btn-primary btn-sm" @onclick="(async () => await EditTicket(item))"><i class="oi oi-pencil"></i></button>
-                                    <button class="btn btn-danger btn-sm ms-2" @onclick="(()=> DeleteCitation(item.Id!))"><i class="oi oi-trash"></i></button>
+                                    <button type="button" class="btn btn-icon" title="Edit" aria-label="Edit" @onclick="(async () => await EditTicket(item))"><Icon Name="pencil" /></button>
+                                    <button type="button" class="btn btn-icon btn-icon-danger" title="Delete" aria-label="Delete" @onclick="(()=> DeleteCitation(item.Id!))"><Icon Name="trash" /></button>
                                 </AuthorizeView>
                                 <AuthorizeView Roles="SuperAdmin">
-                                    <button class="btn btn-primary btn-sm" @onclick="(() => ViewTicket(item))"><i class="oi oi-eye"></i></button>
+                                    <button type="button" class="btn btn-icon" title="View" aria-label="View" @onclick="(() => ViewTicket(item))"><Icon Name="eye" /></button>
                                 </AuthorizeView>
                             </td>
                         </tr>
@@ -61,6 +55,7 @@ else
                 }
             </tbody>
         </table>
+        </div>
     </div>
     //Modal for Admin Edit Ticket
     if (@Popup)
@@ -76,12 +71,12 @@ else
                         <div class="modal-body">
                             <div class="row mb-3">
                                 <div class="col-md-7">
-                                    <label class="form-label fw-bold">TCT No.</label>
+                                    <label class="form-label">TCT No.</label>
                                     <InputText class="form-control" style="width:200px" @bind-Value="Citation!.TctNo" required></InputText>
                                     <ValidationMessage For="@(() => Citation!.TctNo)"></ValidationMessage>
                                 </div>
                                 <div class="col-md-5">
-                                    <label class="form-label fw-bold">Date Record</label>
+                                    <label class="form-label">Date Record</label>
                                     <InputText type="date" class="form-control" @bind-Value="Citation.DateRecord" required></InputText>
                                     <ValidationMessage For="@(() => Citation.DateRecord)"></ValidationMessage>
                                 </div>
@@ -91,17 +86,17 @@ else
                             <div class="container mb-3">
                                 <div class="row">
                                     <div class="col-md-4">
-                                        <label class="form-label fw-bold">Last name</label>
+                                        <label class="form-label">Last name</label>
                                         <InputText class="form-control" @bind-Value="Citation.LastName" DisplayName="Last Name" required></InputText>
                                         <ValidationMessage For="@(() => Citation.LastName)"></ValidationMessage>
                                     </div>
                                     <div class="col-md-4">
-                                        <label class="form-label fw-bold">First name</label>
+                                        <label class="form-label">First name</label>
                                         <InputText class="form-control" @bind-Value="Citation.FirstName" DisplayName="First Name" required></InputText>
                                         <ValidationMessage For="@(() => Citation.FirstName)"></ValidationMessage>
                                     </div>
                                     <div class="col-md-4">
-                                        <label class="form-label fw-bold">Middle name</label>
+                                        <label class="form-label">Middle name</label>
                                         <InputText class="form-control" @bind-Value="Citation.MiddleName" DisplayName="Middle Name" required></InputText>
                                         <ValidationMessage For="@(() => Citation.MiddleName)"></ValidationMessage>
                                     </div>
@@ -112,7 +107,7 @@ else
                             <div class="container mb-3">
                                 <div class="row">
                                     <div class="col-md-4">
-                                        <label class="form-label fw-bold">Province</label>
+                                        <label class="form-label">Province</label>
                                         <InputSelect ValueExpression="@(() => ProvinceSelectedOption)"
                                                      Value="ProvinceSelectedOption" class="form-select" ValueChanged="@((string value) => ProvinceOnValueChanged(value))">
                                             @foreach (var item in Provinces)
@@ -122,7 +117,7 @@ else
                                         </InputSelect>
                                     </div>
                                     <div class="col-md-4">
-                                            <label class="form-label fw-bold">City</label>
+                                            <label class="form-label">City</label>
                                         <InputSelect ValueExpression="@(() => CitySelectedOption)" 
                                                      Value="CitySelectedOption" class="form-select" ValueChanged="@((string value) => CityOnValueChanged(value))">
                                             <option value="0">-- Select City --</option>
@@ -133,7 +128,7 @@ else
                                         </InputSelect>
                                     </div>
                                     <div class="col-md-4">
-                                            <label class="form-label fw-bold">Barangay</label>
+                                            <label class="form-label">Barangay</label>
                                             <InputSelect ValueExpression="@(() => BarangaySelectedOption)" 
                                                          Value="BarangaySelectedOption" class="form-select" ValueChanged="@((string value) => BarangayOnValueChanged(value))">
                                                 <option value="0">-- Select Barangay --</option>
@@ -150,24 +145,24 @@ else
                             <div class="container mb-3">
                                 <div class="row">
                                     <div class="col-sm-4">
-                                        <label class="form-label fw-bold">License No.</label>
+                                        <label class="form-label">License No.</label>
                                         <InputText class="form-control" @bind-Value="Citation.LicenseNo" DisplayName="License No" required></InputText>
                                         <ValidationMessage For="@(() => Citation.LicenseNo)"></ValidationMessage>
                                     </div>
                                     <div class="col-sm-4">
-                                        <label class="form-label fw-bold">License Type:</label>
+                                        <label class="form-label">License Type:</label>
                                         <div class="form-check form-check-inline">
                                             <input class="form-check-input" type="radio" name="licenseType" id="Professional-License" 
                                                    value="Professional" checked="@SelectProfessional" @onchange="SelectedLicenseType">
-                                            <label class="form-check-label fw-bold" for="Professional-License">Professional</label>
+                                            <label class="form-check-label" for="Professional-License">Professional</label>
                                         </div>
                                     </div>
                                     <div class="col-sm">
-                                        <label class="form-label fw-bold text-white">License Type:</label>
+                                        <label class="form-label invisible">License Type:</label>
                                         <div class="form-check form-check-inline">
                                             <input class="form-check-input" type="radio" name="licenseType" id="Non-Professional-License"
                                                     value="Non-Professional" checked="@SelectNonProfessional" @onchange="SelectedLicenseType">
-                                            <label class="form-check-label fw-bold" for="Non-Professional-License">Non-Professional</label>
+                                            <label class="form-check-label" for="Non-Professional-License">Non-Professional</label>
                                         </div>
                                     </div>
                                 </div>
@@ -177,22 +172,22 @@ else
                             <div class="container mb-3">
                                 <div class="row">
                                     <div class="col">
-                                        <label class="form-label fw-bold">Plate No.</label>
+                                        <label class="form-label">Plate No.</label>
                                         <InputText class="form-control" @bind-Value="Citation.VehicleDescription!.PlateNo" required></InputText>
                                         <ValidationMessage For="@(() => Citation.VehicleDescription!.PlateNo)"></ValidationMessage>
                                     </div>
                                     <div class="col">
-                                        <label class="form-label fw-bold">Color</label>
+                                        <label class="form-label">Color</label>
                                         <InputText class="form-control" @bind-Value="Citation.VehicleDescription!.Color" required></InputText>
                                         <ValidationMessage For="@(() => Citation.VehicleDescription!.Color)"></ValidationMessage>
                                     </div>
                                     <div class="col">
-                                        <label class="form-label fw-bold">Make</label>
+                                        <label class="form-label">Make</label>
                                         <InputText class="form-control" @bind-Value="Citation.VehicleDescription!.Make" required></InputText>
                                         <ValidationMessage For="@(() => Citation.VehicleDescription!.Make)"></ValidationMessage>
                                     </div>
                                     <div class="col">
-                                        <label class="form-label fw-bold">Model</label>
+                                        <label class="form-label">Model</label>
                                         <InputText class="form-control" @bind-Value="Citation.VehicleDescription!.Model" required></InputText>
                                         <ValidationMessage For="@(() => Citation.VehicleDescription!.Model)"></ValidationMessage>
                                     </div>
@@ -203,22 +198,22 @@ else
                             <div class="container mb-3">
                                 <div class="row">
                                     <div class="col">
-                                        <label class="form-label fw-bold">Street</label>
+                                        <label class="form-label">Street</label>
                                         <InputText class="form-control" @bind-Value="Citation.PlaceApprehended!.Street" required></InputText>
                                         <ValidationMessage For="@(() => Citation.PlaceApprehended!.Street)"></ValidationMessage>
                                     </div>
                                     <div class="col">
-                                        <label class="form-label fw-bold">Barangay</label>
+                                        <label class="form-label">Barangay</label>
                                         <InputText class="form-control" @bind-Value="Citation.PlaceApprehended!.Barangay" required></InputText>
                                         <ValidationMessage For="@(() => Citation.PlaceApprehended!.Barangay)"></ValidationMessage>
                                     </div>
                                     <div class="col">
-                                        <label class="form-label fw-bold">Date</label>
+                                        <label class="form-label">Date</label>
                                         <InputText type="date" class="form-control" @bind-Value="Citation.PlaceApprehended!.Date" required></InputText>
                                         <ValidationMessage For="@(() => Citation.PlaceApprehended!.Date)"></ValidationMessage>
                                     </div>
                                     <div class="col">
-                                        <label class="form-label fw-bold">Time</label>
+                                        <label class="form-label">Time</label>
                                         <InputText type="time" class="form-control" @bind-Value="Citation.PlaceApprehended!.Time" required></InputText>
                                         <ValidationMessage For="@(() => Citation.PlaceApprehended!.Time)"></ValidationMessage>
                                     </div>
@@ -304,8 +299,8 @@ else
                                                     </div>
                                                 </div>
                                                 <div class="modal-footer">
-                                                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal" @onclick=ViolationCloseDialog>Discard Changes</button>
-                                                    <button type="button" class="btn btn-success" @onclick=@(()=>SaveViolations())>Save changes</button>
+                                                    <button type="button" class="btn btn-light" data-bs-dismiss="modal" @onclick=ViolationCloseDialog>Discard Changes</button>
+                                                    <button type="button" class="btn btn-primary" @onclick=@(()=>SaveViolations())>Save changes</button>
                                                 </div>
                                             </div>
                                         </div>
@@ -319,7 +314,7 @@ else
                                     <div class="col-md-4">
                                         <div class="form-check">
                                             <input class="form-check-input" type="checkbox" checked="@SelectLicense" @onchange="SelectedLicense" id="driverLicense">
-                                            <label class="form-check-label fw-bold" for="driverLicense">Driver's License</label>
+                                            <label class="form-check-label" for="driverLicense">Driver's License</label>
                                         </div>
                                     </div>
                                     <div class="col-md-4">
@@ -371,14 +366,14 @@ else
                                                                 </div>
                                                             </div>
                                                             <div class="modal-footer">
-                                                                <button type="button" class="btn btn-danger" data-bs-dismiss="modal" @onclick=ClosePaymentSummary>Discard Changes</button>
-                                                                <button type="button" class="btn btn-success" @onclick=@(()=>UpdatePaymentSummary())>Save changes</button>
+                                                                <button type="button" class="btn btn-light" data-bs-dismiss="modal" @onclick=ClosePaymentSummary>Discard Changes</button>
+                                                                <button type="button" class="btn btn-primary" @onclick=@(()=>UpdatePaymentSummary())>Save changes</button>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
                                             }
-                                            <label class="form-check-label fw-bold" for="motorVehicle">Motor Vehicle</label>
+                                            <label class="form-check-label" for="motorVehicle">Motor Vehicle</label>
                                         </div>
                                     </div>
                                 </div>
@@ -388,17 +383,17 @@ else
                             <div class="container mb-5">
                                 <div class="row">
                                     <div class="col-md-4">
-                                        <label class="form-label fw-bold">Last name</label>
+                                        <label class="form-label">Last name</label>
                                         <InputText class="form-control" @bind-Value="Citation!.ApprehendingOfficer!.LastName" required></InputText>
                                         <ValidationMessage For="@(() => Citation!.ApprehendingOfficer!.LastName)"></ValidationMessage>
                                     </div>
                                     <div class="col-md-4">
-                                        <label class="form-label fw-bold">First name</label>
+                                        <label class="form-label">First name</label>
                                         <InputText class="form-control" @bind-Value="Citation!.ApprehendingOfficer!.FirstName" required></InputText>
                                         <ValidationMessage For="@(() => Citation!.ApprehendingOfficer!.FirstName)"></ValidationMessage>
                                     </div>
                                     <div class="col-md-4">
-                                        <label class="form-label fw-bold">Middle name</label>
+                                        <label class="form-label">Middle name</label>
                                         <InputText class="form-control" @bind-Value="Citation!.ApprehendingOfficer!.MiddleName" required></InputText>
                                         <ValidationMessage For="@(() => Citation!.ApprehendingOfficer!.MiddleName)"></ValidationMessage>
                                     </div>
@@ -408,7 +403,7 @@ else
                         @if(!Citation.IsSettled)
                         {
                             <div class="modal-footer">
-                                <button type="button" class="btn btn-success" @onclick=@(async ()=> await UpdateChanges())>Update changes</button>
+                                <button type="button" class="btn btn-primary" @onclick=@(async ()=> await UpdateChanges())>Update changes</button>
                             </div>
                         }
                     </div>
@@ -475,19 +470,19 @@ else
                                     <TextLabelComponent Label="License No." Value="@Citation.LicenseNo" />
                                     </div>
                                     <div class="col-sm-4">
-                                        <label class="form-label fw-bold">License Type:</label>
+                                        <label class="form-label">License Type:</label>
                                         <div class="form-check form-check-inline">
                                             <input class="form-check-input" disabled type="radio" name="licenseType" id="Professional-License" 
                                                    value="Professional" checked="@SelectProfessional" @onchange="SelectedLicenseType">
-                                                <label class="form-check-label fw-bold" for="Professional-License">Professional</label>
+                                                <label class="form-check-label" for="Professional-License">Professional</label>
                                         </div>
                                     </div>
                                     <div class="col-sm">
-                                        <label class="form-label fw-bold text-white">License Type:</label>
+                                        <label class="form-label invisible">License Type:</label>
                                         <div class="form-check form-check-inline">
                                             <input class="form-check-input" disabled type="radio" name="licenseType" id="Non-Professional-License"
                                                     value="Non-Professional" checked="@SelectNonProfessional" @onchange="SelectedLicenseType">
-                                            <label class="form-check-label fw-bold" for="Non-Professional-License">Non-Professional</label>
+                                            <label class="form-check-label" for="Non-Professional-License">Non-Professional</label>
                                         </div>
                                     </div>
                                 </div>
@@ -497,20 +492,20 @@ else
                             <div class="container mb-3">
                                 <div class="row">
                                     <div class="col">
-                                        <label class="form-label fw-bold">Plate No.</label>
-                                        <text class="form-control">@Citation.VehicleDescription!.PlateNo</text>
+                                        <label class="form-label">Plate No.</label>
+                                        <div class="field-value">@Citation.VehicleDescription!.PlateNo</div>
                                     </div>
                                     <div class="col">
-                                        <label class="form-label fw-bold">Color</label>
-                                        <text class="form-control">@Citation.VehicleDescription!.Color</text>
+                                        <label class="form-label">Color</label>
+                                        <div class="field-value">@Citation.VehicleDescription!.Color</div>
                                     </div>
                                     <div class="col">
-                                        <label class="form-label fw-bold">Make</label>
-                                    <text class="form-control">@Citation.VehicleDescription!.Make</text>
+                                        <label class="form-label">Make</label>
+                                    <div class="field-value">@Citation.VehicleDescription!.Make</div>
                                     </div>
                                     <div class="col">
-                                        <label class="form-label fw-bold">Model</label>
-                                    <text class="form-control">@Citation.VehicleDescription!.Model</text>
+                                        <label class="form-label">Model</label>
+                                    <div class="field-value">@Citation.VehicleDescription!.Model</div>
                                     </div>
                                 </div>
                             </div>
@@ -569,13 +564,13 @@ else
                                     <div class="col-md-4">
                                         <div class="form-check">
                                             <input class="form-check-input" disabled type="checkbox" checked="@SelectLicense" @onchange="SelectedLicense" id="driverLicense">
-                                            <label class="form-check-label fw-bold" for="driverLicense">Driver's License</label>
+                                            <label class="form-check-label" for="driverLicense">Driver's License</label>
                                         </div>
                                     </div>
                                     <div class="col-md-4">
                                         <div class="form-check">
                                             <input class="form-check-input" disabled type="checkbox" checked="@SelectVehicle" @onchange="SelectedVehicle" id="motorVehicle">
-                                            <label class="form-check-label fw-bold" for="motorVehicle">Motor Vehicle</label>
+                                            <label class="form-check-label" for="motorVehicle">Motor Vehicle</label>
                                         </div>
                                     </div>
                                 </div>

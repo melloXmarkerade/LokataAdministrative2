@@ -2,11 +2,11 @@
 @attribute [Authorize(Roles = "SuperAdmin, Admin")]
 @inject SweetAlertService Swal
 
-<h2>Impounded Vehicles</h2>
-<hr />
+<PageHeader Title="Impounded Vehicles" />
 
 <SearchBar Items="vehicleList" OnSearch="UpdateFilteredVehicle"></SearchBar>
-<table class="table table-hover mb-3">
+<div class="table-card">
+<table class="table table-hover">
     <thead>
         <tr>
             <th>No.</th>
@@ -25,21 +25,15 @@
                 <td>@vehicle.TctNo</td>
                 <td>@vehicle.PlateNo</td>
                 <td>@vehicle.DateImpounded</td>
-                @if(vehicle.Status == "Unsettled")
-                {
-                    <td><span class="badge text-danger">@vehicle.Status</span></td>
-                }
-                else
-                {
-                    <td><span class="badge text-success">@vehicle.Status</span></td>
-                }
+                <td><StatusBadge Status="@vehicle.Status" /></td>
                 <td>
-                    <a class="btn btn-primary btn-sm" @onclick="(async () => await ViewVehicle(vehicle))"><i class="oi oi-eye"></i></a>
+                    <button type="button" class="btn btn-icon" title="View" aria-label="View" @onclick="(async () => await ViewVehicle(vehicle))"><Icon Name="eye" /></button>
                 </td>
             </tr>
         }
     </tbody>
 </table>
+</div>
 @if (VehiclePopup)
 {
     <div class="modal" tabindex="-1" style="display:block">
@@ -84,7 +78,7 @@
                             {
                                 <div class="row">
                                     <div class="col-md-4 mb-3">
-                                        <label class="form-label fw-bold">Impounding Area</label>
+                                        <label class="form-label">Impounding Area</label>
                                         <InputSelect ValueExpression="@(() => ImpoundingAreaSelected)"
                                                      Value="ImpoundingAreaSelected" class="form-select" ValueChanged="@((string value) => ImpoundingAreaOnValueChanged(value))">
                                             <option value="">-- Select Impounded Area --</option>
@@ -96,8 +90,8 @@
                                     </div>
 
                                     <div class="col-md-4 mb-3">
-                                        <label class="form-label fw-bold text-white">Impounding Area</label>
-                                        <button type="button" class="btn btn-success" @onclick=@(async () => await UpdateImpoundedArea())>Update Area</button>
+                                        <label class="form-label invisible">Impounding Area</label>
+                                        <button type="button" class="btn btn-primary" @onclick=@(async () => await UpdateImpoundedArea())>Update Area</button>
                                     </div>
                                 </div>
                             }

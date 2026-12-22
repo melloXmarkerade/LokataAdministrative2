@@ -2,9 +2,11 @@
 @attribute [Authorize(Roles = "SuperAdmin")]
 @inject SweetAlertService Swal
 
-<h2>List of Requirements</h2>
-<button class="btn btn-primary mb-3" @onclick="AddRequirement">Add Requirements</button>
-<table class="table table-hover mb-3">
+<PageHeader Title="List of Requirements">
+    <button type="button" class="btn btn-primary" @onclick="AddRequirement"><Icon Name="plus" /> Add Requirements</button>
+</PageHeader>
+<div class="table-card">
+<table class="table table-hover">
     <thead>
         <tr>
             <th>No.</th>
@@ -21,12 +23,13 @@
                 <td>@req.Name</td>
                 <td>@req.Description</td>
                 <td>
-                    <a class="btn btn-primary btn-sm" @onclick="(() => ViewRequirement(req))"><i class="oi oi-eye"></i></a>
+                    <button type="button" class="btn btn-icon" title="View" aria-label="View" @onclick="(() => ViewRequirement(req))"><Icon Name="eye" /></button>
                 </td>
             </tr>
         }
     </tbody>
 </table>
+</div>
 
 @if(ViewRequirementPopup)
 {
@@ -42,14 +45,14 @@
                     <div class="modal-body">
                         <div class="row">
                             <div class="col-md mb-3">
-                                <label class="form-label fw-bold">Name</label>
+                                <label class="form-label">Name</label>
                                 <InputText class="form-control" @bind-Value="Requirement!.Name"></InputText>
                                 <ValidationMessage For="@(() => Requirement!.Name)"></ValidationMessage>
                             </div>
                         </div>
                         <div class="row">
                             <div class="col-md mb-3">
-                                <label class="form-label fw-bold">Description (Optional)</label>
+                                <label class="form-label">Description (Optional)</label>
                                 <textarea class="form-control" @bind="Requirement!.Description"></textarea>
                             </div>
                         </div>
@@ -72,11 +75,11 @@
                     <div class="modal-footer">
                         @if (IsSaveRequirement)
                         {
-                            <button type="submit" class="btn btn-success">Save Requirement</button>
+                            <button type="submit" class="btn btn-primary">Save Requirement</button>
                         }
                         else
                         {
-                            <button type="button" class="btn btn-success" @onclick=@(async ()=> await UpdateRequirement())>Update Requirement</button>
+                            <button type="button" class="btn btn-primary" @onclick=@(async ()=> await UpdateRequirement())>Update Requirement</button>
                             <button type="button" class="btn btn-danger" @onclick="@(async()=> await DeleteRequirement())">Delete Requirement</button>
                         }
                     </div>

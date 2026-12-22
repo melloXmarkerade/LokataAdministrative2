@@ -2,9 +2,11 @@
 @attribute [Authorize(Roles = "SuperAdmin")]
 @inject SweetAlertService Swal
 
-<h2>Impounded Areas</h2>
-<button class="btn btn-primary mb-3" @onclick="AddImpoundedArea">Add Impoundment Area</button>
-<table class="table table-hover mb-3">
+<PageHeader Title="Impounding Areas">
+    <button type="button" class="btn btn-primary" @onclick="AddImpoundedArea"><Icon Name="plus" /> Add Impounding Area</button>
+</PageHeader>
+<div class="table-card">
+<table class="table table-hover">
     <thead>
         <tr>
             <th>No.</th>
@@ -25,12 +27,13 @@
                 <td>@area.Longitude</td>
                 <td>@area.Latitude</td>
                 <td>
-                    <a class="btn btn-primary btn-sm" @onclick="(() => ViewArea(area))"><i class="oi oi-eye"></i></a>
+                    <button type="button" class="btn btn-icon" title="View" aria-label="View" @onclick="(() => ViewArea(area))"><Icon Name="eye" /></button>
                 </td>
             </tr>
         }
     </tbody>
 </table>
+</div>
 @if (ViewAreaPopup)
 {
     <EditForm Model="Area" OnValidSubmit="SaveArea">
@@ -39,34 +42,34 @@
             <div class="modal-dialog modal-md modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">Impounded Area Details</h5>
+                        <h5 class="modal-title">Impounding Area Details</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @onclick=CloseViewArea></button>
                     </div>
                     <div class="modal-body">
                         <div class="row">
                             <div class="col-md mb-3">
-                                <label class="form-label fw-bold">Area</label>
+                                <label class="form-label">Area</label>
                                 <InputText class="form-control" @bind-Value="Area!.ImpoundingArea"></InputText>
                                 <ValidationMessage For="@(() => Area!.ImpoundingArea)"></ValidationMessage>
                             </div>
                         </div>
                         <div class="row">
                             <div class="col-md mb-3">
-                                <label class="form-label fw-bold">Address</label>
+                                <label class="form-label">Address</label>
                                 <InputText class="form-control" @bind-Value="Area!.Address"></InputText>
                                 <ValidationMessage For="@(() => Area!.Address)"></ValidationMessage>
                             </div>
                         </div>
                         <div class="row">
                             <div class="col-md mb-3">
-                                <label class="form-label fw-bold">Longitude</label>
+                                <label class="form-label">Longitude</label>
                                 <InputText class="form-control" @bind-Value="Area!.Longitude"></InputText>
                                 <ValidationMessage For="@(() => Area!.Longitude)"></ValidationMessage>
                             </div>
                         </div>
                         <div class="row">
                             <div class="col-md mb-3">
-                                <label class="form-label fw-bold">Latitude</label>
+                                <label class="form-label">Latitude</label>
                                 <InputText class="form-control" @bind-Value="Area!.Latitude"></InputText>
                                 <ValidationMessage For="@(() => Area!.Latitude)"></ValidationMessage>
                             </div>
@@ -75,11 +78,11 @@
                     <div class="modal-footer">
                         @if (SaveImpoundArea)
                         {
-                            <button type="submit" class="btn btn-success">Save Area</button>
+                            <button type="submit" class="btn btn-primary">Save Area</button>
                         }
                         else
                         {
-                            <button type="button" class="btn btn-success" @onclick=@(async ()=> await UpdateArea())>Update Area</button>
+                            <button type="button" class="btn btn-primary" @onclick=@(async ()=> await UpdateArea())>Update Area</button>
                             <button type="button" class="btn btn-danger" @onclick="@(async()=> await DeleteArea())">Delete Area</button>
                         }
                     </div>
