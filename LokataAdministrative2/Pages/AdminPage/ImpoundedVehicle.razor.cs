@@ -1,16 +1,15 @@
 ﻿using CurrieTechnologies.Razor.SweetAlert2;
-using LokataAdministrative2.Enums;
 using LokataAdministrative2.Models;
 using LokataAdministrative2.Models.Citation;
 using LokataAdministrative2.Models.Users;
+using LokataAdministrative2.Services.Review;
 
 namespace LokataAdministrative2.Pages.AdminPage
 {
     public partial class ImpoundedVehicle
     {
         string token = string.Empty;
-        UserDto? user;
-        CitationDto? citation;
+        VehicleDto? opening;
         UserReceipt? receipt;
         List<VehicleDto> vehicleList = new();
         List<VehicleDto> filteredVehicles = new();
@@ -43,38 +42,39 @@ namespace LokataAdministrative2.Pages.AdminPage
 
         private async Task UpdateImpoundedArea()
         {
-            user = await userClient.GetRequestById(Vehicle.LicenseNo!, token);
-            var notif = new NotificationDto
-            {
-                Email = user!.Email!,
-                Message = $"Your vehicle has been moved to {ImpoundingAreaSelected}"
-            };
-
             var selectedArea = impoundingAreas.Find(e => e.ImpoundingArea == ImpoundingAreaSelected);
-            Vehicle.Location = selectedArea;
+            token = await tokenProvider.GetTokenAsync();
 
-            await Task.WhenAll(notificationClient.PostRequest(notif, token), vehicleImpoundedClient.PutRequest(Vehicle, token), 
-                Swal.FireAsync(new SweetAlertOptions
-                {
-                    Title = "Updated Area Success.",
-                    Icon = SweetAlertIcon.Success
-                }));
+            try
+            {
+                await VehicleActions.MoveAsync(Vehicle, selectedArea, vehicleImpoundedClient, token);
+            }
+            catch (HttpRequestException)
+            {
+                await ShowNotSaved();
+                return;
+            }
 
-            //await notificationClient.PostRequest(notif, null!);
-            //await vehicleImpoundedClient.PutRequest(Vehicle, token);
+            await NotifyDriver($"Your vehicle has been moved to {ImpoundingAreaSelected}");
 
-            //await Swal.FireAsync(new SweetAlertOptions
-            //{
-            //    Title = "Updated Area Success.",
-            //    Icon = SweetAlertIcon.Success
-            //});
+            await Swal.FireAsync(new SweetAlertOptions
+            {
+                Title = "Updated Area Success.",
+                Icon = SweetAlertIcon.Success
+            });
 
             VehiclePopup = false;
         }
 
         private async Task ClaimedVehicle()
         {
-            if(receipt!.Id is null)
+            if (receipt is null)
+            {
+                await ShowNotSaved();
+                return;
+            }
+
+            if (receipt.Id is null)
             {
                 await Swal.FireAsync(new SweetAlertOptions
                 {
@@ -96,39 +96,19 @@ namespace LokataAdministrative2.Pages.AdminPage
                 return;
             }
 
-            user = await userClient.GetRequestById(Vehicle.LicenseNo!, token);
-            citation = await citationClient.GetByTctNo(Vehicle.TctNo!, token);
-            Vehicle.IsImpounded = false;
-            citation.IsSettled = true;
-            Vehicle.Status = nameof(VehicleStatus.Settled);
-
-            var notif = new NotificationDto
-            {
-                Email = user!.Email!,
-                Message = $"Your vehicle with a plate no. {Vehicle.PlateNo} has been claimed."
-            };
+            token = await tokenProvider.GetTokenAsync();
 
             try
             {
-                await citationClient.PutRequest(citation, token);
+                await VehicleActions.ClaimAsync(Vehicle, citationClient, vehicleImpoundedClient, token, TimeSpan.FromSeconds(2));
             }
             catch (HttpRequestException)
             {
-                Vehicle.IsImpounded = true;
-                Vehicle.Status = nameof(VehicleStatus.Unsettled);
-
-                await Swal.FireAsync(new SweetAlertOptions
-                {
-                    Title = "Not saved. Please sign in again and retry.",
-                    Icon = SweetAlertIcon.Error
-                });
-
+                await ShowNotSaved();
                 return;
             }
 
-            await Task.Delay(2000);
-            await vehicleImpoundedClient.PutRequest(Vehicle, token);
-            await notificationClient.PostRequest(notif, token);
+            await NotifyDriver($"Your vehicle with a plate no. {Vehicle.PlateNo} has been claimed.");
 
             await Swal.FireAsync(new SweetAlertOptions
             {
@@ -139,11 +119,34 @@ namespace LokataAdministrative2.Pages.AdminPage
             VehiclePopup = false;
         }
 
+        private async Task NotifyDriver(string message)
+        {
+            var driver = await userClient.GetRequestById(Vehicle.LicenseNo!, token);
+            if (string.IsNullOrEmpty(driver?.Email))
+                return;
+
+            await notificationClient.PostRequest(new NotificationDto { Email = driver.Email, Message = message }, token);
+        }
+
+        private Task ShowNotSaved() => Swal.FireAsync(new SweetAlertOptions
+        {
+            Title = "Not saved. Please sign in again and retry.",
+            Icon = SweetAlertIcon.Error
+        });
+
         private async Task ViewVehicle(VehicleDto vehicle)
         {
+            opening = vehicle;
+            token = await tokenProvider.GetTokenAsync();
+            var latest = await userReceipt.GetByTctNo(vehicle.TctNo!, token);
+
+            // Another vehicle was opened while this one was loading.
+            if (opening != vehicle)
+                return;
+
             ImpoundingAreaSelected = vehicle.Location!.ImpoundingArea;
             Vehicle = vehicle;
-            receipt = await userReceipt.GetByTctNo(Vehicle.TctNo!, token);
+            receipt = latest;
             VehiclePopup = true;
         }
 

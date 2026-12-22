@@ -9,12 +9,12 @@ namespace LokataAdministrative2.Services.Review
     /// <summary>The rules for reviewing a driver's payment receipt.</summary>
     public static class ReceiptReview
     {
-        public static ApproveBlock CheckApprove(FileRequirement? receipt, CitationDto? ticket, UserRequirement? documents)
+        public static ApproveBlock CheckApprove(UserReceipt receipt, CitationDto? ticket, UserRequirement? documents)
         {
-            if (ticket?.VehicleDescription is null)
+            if (ticket?.VehicleDescription is null || ticket.TctNo != receipt.TctNo)
                 return ApproveBlock.TicketMissing;
 
-            if (string.IsNullOrEmpty(receipt?.FileUrl))
+            if (string.IsNullOrEmpty(receipt.Receipt?.FileUrl))
                 return ApproveBlock.NoFile;
 
             if (!ticket.VehicleDescription.IsImpounded)
@@ -27,8 +27,9 @@ namespace LokataAdministrative2.Services.Review
         }
 
         /// <summary>A ticket with an impounded vehicle settles when the vehicle is claimed, not here.</summary>
-        public static bool SettlesTicket(FileRequirement? receipt, CitationDto? ticket)
-            => receipt is { IsApproved: true } && ticket?.VehicleDescription is { IsImpounded: false };
+        public static bool SettlesTicket(UserReceipt receipt, CitationDto? ticket)
+            => receipt.Receipt is { IsApproved: true } && ticket?.VehicleDescription is { IsImpounded: false }
+               && ticket.TctNo == receipt.TctNo;
 
         /// <summary>Reviews are made on a copy, so closing without sending changes nothing.</summary>
         public static UserReceipt Copy(UserReceipt source) => new()

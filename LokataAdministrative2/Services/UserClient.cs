@@ -31,7 +31,7 @@ namespace LokataAdministrative2.Services
         {
             AuthenticateToken(token);
             var response = await userClient.GetAsync($"api/user/licenseno/{licenseId}");
-            if (!response.IsSuccessStatusCode)
+            if (!response.IsSuccessStatusCode || response.StatusCode == System.Net.HttpStatusCode.NoContent)
                 return null;
 
             return await response.Content.ReadFromJsonAsync<UserDto>();

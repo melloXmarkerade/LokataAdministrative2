@@ -45,6 +45,8 @@ namespace LokataAdministrative2.Pages.UserPage
                 return;
             }
 
+            token = await tokenProvider.GetTokenAsync();
+
             try
             {
                 await userRequirement.PutRequest(Requirement, token);

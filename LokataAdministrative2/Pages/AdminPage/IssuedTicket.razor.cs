@@ -3,6 +3,7 @@ using LokataAdministrative2.Enums;
 using LokataAdministrative2.Models;
 using LokataAdministrative2.Models.Citation;
 using LokataAdministrative2.Pages.SuperAdminPage;
+using LokataAdministrative2.Services.Review;
 using Microsoft.AspNetCore.Components;
 
 namespace LokataAdministrative2.Pages.AdminPage
@@ -296,6 +297,8 @@ namespace LokataAdministrative2.Pages.AdminPage
             Citation!.Address!.Province = ProvinceSelectedOption;
             Citation.Address.City = CitySelectedOption;
             Citation.Address.Barangay = BarangaySelectedOption;
+            VehicleActions.MatchImpoundDate(Citation);
+            token = await tokenProvider.GetTokenAsync();
 
             try
             {

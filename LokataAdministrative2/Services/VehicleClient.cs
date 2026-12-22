@@ -26,7 +26,8 @@ namespace LokataAdministrative2.Services
         public async Task PutRequest(VehicleDto dto, string token)
         {
             AuthenticateToken(token);
-            await vehicleClient.PutAsJsonAsync($"api/Vehicle/{dto.Id}", dto);
+            var response = await vehicleClient.PutAsJsonAsync($"api/Vehicle/{dto.Id}", dto);
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task DeleteRequest(string id, string token)

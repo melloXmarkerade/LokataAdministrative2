@@ -11,7 +11,7 @@ namespace LokataAdministrative2.Tests
 {
     public class ReceiptReviewTests
     {
-        private static CitationDto Ticket(bool impounded) => new() { VehicleDescription = new() { IsImpounded = impounded } };
+        private static CitationDto Ticket(bool impounded) => new() { TctNo = "T1", VehicleDescription = new() { IsImpounded = impounded } };
 
         private static UserRequirement Docs(params bool[] approved) => new()
         {
@@ -19,8 +19,8 @@ namespace LokataAdministrative2.Tests
             Requirements = approved.Select(a => new FileRequirement { FileUrl = "u", IsApproved = a }).ToList()
         };
 
-        private static FileRequirement File(bool approved = false, bool declined = false)
-            => new() { FileUrl = "u", IsApproved = approved, IsDeclined = declined };
+        private static UserReceipt File(bool approved = false, bool declined = false, string tctNo = "T1")
+            => new() { TctNo = tctNo, Receipt = new() { FileUrl = "u", IsApproved = approved, IsDeclined = declined } };
 
         [Test]
         public void Approve_rules()
@@ -33,8 +33,8 @@ namespace LokataAdministrative2.Tests
             Assert.That(CheckApprove(File(), Ticket(true), Docs()), Is.EqualTo(ApproveBlock.DocumentsMissing));
             Assert.That(CheckApprove(File(), null, Docs(true)), Is.EqualTo(ApproveBlock.TicketMissing));
             Assert.That(CheckApprove(File(), new CitationDto(), Docs(true)), Is.EqualTo(ApproveBlock.TicketMissing));
-            Assert.That(CheckApprove(new FileRequirement(), Ticket(false), null), Is.EqualTo(ApproveBlock.NoFile));
-            Assert.That(CheckApprove(null, Ticket(false), null), Is.EqualTo(ApproveBlock.NoFile));
+            Assert.That(CheckApprove(new UserReceipt { TctNo = "T1", Receipt = new() }, Ticket(false), null), Is.EqualTo(ApproveBlock.NoFile));
+            Assert.That(CheckApprove(new UserReceipt { TctNo = "T1" }, Ticket(false), null), Is.EqualTo(ApproveBlock.NoFile));
         }
 
         [Test]
@@ -45,6 +45,13 @@ namespace LokataAdministrative2.Tests
             Assert.That(SettlesTicket(File(approved: true), Ticket(true)), Is.False);
             Assert.That(SettlesTicket(File(approved: true), null), Is.False);
             Assert.That(SettlesTicket(File(approved: true), new CitationDto()), Is.False);
+        }
+
+        [Test]
+        public void A_receipt_never_decides_another_ticket()
+        {
+            Assert.That(CheckApprove(File(tctNo: "T2"), Ticket(false), null), Is.EqualTo(ApproveBlock.TicketMissing));
+            Assert.That(SettlesTicket(File(approved: true, tctNo: "T2"), Ticket(false)), Is.False);
         }
 
         [Test]

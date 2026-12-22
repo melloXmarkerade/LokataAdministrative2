@@ -15,6 +15,7 @@ namespace LokataAdministrative2.Pages.UserPage
 
         string token = string.Empty;
         CitationDto? citation;
+        UserReceipt? opening;
 
         protected override async Task OnInitializedAsync()
         {
@@ -24,16 +25,25 @@ namespace LokataAdministrative2.Pages.UserPage
 
         private async Task ViewReceipt(UserReceipt receipt)
         {
+            opening = receipt;
+            token = await tokenProvider.GetTokenAsync();
+            var ticket = await citationClient.GetByTctNo(receipt.TctNo, token);
+            var documents = await userRequirement.GetByTctNo(receipt.TctNo, token);
+
+            // Another receipt was opened while this one was loading.
+            if (opening != receipt)
+                return;
+
             InputText = string.Empty;
-            citation = await citationClient.GetByTctNo(receipt.TctNo, token);
-            UserReq = await userRequirement.GetByTctNo(receipt.TctNo, token);
+            citation = ticket;
+            UserReq = documents;
             Receipt = ReceiptReview.Copy(receipt);
             ReceiptPopup = true;
         }
 
         private async Task ApproveReceipt(FileRequirement receipt)
         {
-            var message = ReceiptReview.CheckApprove(receipt, citation, UserReq) switch
+            var message = ReceiptReview.CheckApprove(Receipt, citation, UserReq) switch
             {
                 ApproveBlock.TicketMissing => "Ticket could not be loaded.",
                 ApproveBlock.NoFile => "No file was uploaded with this receipt.",
@@ -77,11 +87,13 @@ namespace LokataAdministrative2.Pages.UserPage
                 return;
             }
 
+            token = await tokenProvider.GetTokenAsync();
+
             try
             {
                 await userReceipt.PutRequest(Receipt, token);
 
-                if (ReceiptReview.SettlesTicket(file, citation))
+                if (ReceiptReview.SettlesTicket(Receipt, citation))
                 {
                     citation!.IsSettled = true;
                     await citationClient.PutRequest(citation, token);
