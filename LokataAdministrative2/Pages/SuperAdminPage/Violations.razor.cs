@@ -1,11 +1,16 @@
 ﻿using CurrieTechnologies.Razor.SweetAlert2;
 using LokataAdministrative2.Models;
 using LokataAdministrative2.Models.Citation;
+using LokataAdministrative2.Services.Dashboard;
+using LokataAdministrative2.Services;
 
 namespace LokataAdministrative2.Pages.SuperAdminPage
 {
     public partial class Violations
     {
+        readonly Paging paging = new();
+        bool loading = true;
+        bool failed;
         bool IsSaveViolation = false;
         bool ViewViolationPopup = false;
 
@@ -47,9 +52,15 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
         public List<ViolationDto> ViolationList { get; set; } = new();
         public ViolationDto? Violation { get; set; }
 
-        protected override async Task OnInitializedAsync()
+        protected override Task OnInitializedAsync() => LoadViolations();
+
+        private async Task LoadViolations()
         {
-            ViolationList = await violationClient.GetAllRequest(await tokenProvider.GetTokenAsync());
+            var token = await tokenProvider.GetTokenAsync();
+            var loaded = await DashboardSummary.TryLoad(() => violationClient.GetAllRequest(token));
+            failed = loaded is null;
+            ViolationList = loaded ?? new();
+            loading = false;
         }
 
         private void AddViolation()
@@ -65,7 +76,7 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
 
             await violationClient.PostRequest(Violation!, await tokenProvider.GetTokenAsync());
             Thread.Sleep(1000);
-            ViolationList = await violationClient.GetAllRequest(await tokenProvider.GetTokenAsync());
+            await LoadViolations();
 
             await Swal.FireAsync(new SweetAlertOptions
             {

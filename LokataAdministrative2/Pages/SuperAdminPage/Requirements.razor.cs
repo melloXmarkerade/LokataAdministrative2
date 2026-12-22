@@ -1,19 +1,30 @@
 ﻿using CurrieTechnologies.Razor.SweetAlert2;
 using LokataAdministrative2.Models.Users;
 using Microsoft.AspNetCore.Components;
+using LokataAdministrative2.Services.Dashboard;
+using LokataAdministrative2.Services;
 
 namespace LokataAdministrative2.Pages.SuperAdminPage
 {
     public partial class Requirements
     {
+        readonly Paging paging = new();
+        bool loading = true;
+        bool failed;
         bool IsSaveRequirement = false;
         bool ViewRequirementPopup = false;
         public List<Requirement> RequirementList { get; set; } = new();
         public Requirement? Requirement { get; set; }
 
-        protected override async Task OnInitializedAsync()
+        protected override Task OnInitializedAsync() => LoadRequirements();
+
+        private async Task LoadRequirements()
         {
-            RequirementList = await requirementClient.GetAllRequest(await tokenProvider.GetTokenAsync());
+            var token = await tokenProvider.GetTokenAsync();
+            var loaded = await DashboardSummary.TryLoad(() => requirementClient.GetAllRequest(token));
+            failed = loaded is null;
+            RequirementList = loaded ?? new();
+            loading = false;
         }
 
         private void AddRequirement()
@@ -28,7 +39,7 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
         {
             await requirementClient.PostRequest(Requirement!, await tokenProvider.GetTokenAsync());
             Thread.Sleep(1000);
-            RequirementList = await requirementClient.GetAllRequest(await tokenProvider.GetTokenAsync());
+            await LoadRequirements();
 
             await Swal.FireAsync(new SweetAlertOptions
             {

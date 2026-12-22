@@ -1,9 +1,15 @@
 ﻿using LokataAdministrative2.Models.Users;
+using LokataAdministrative2.Services.Dashboard;
+using LokataAdministrative2.Services;
 
 namespace LokataAdministrative2.Pages.SuperAdminPage
 {
     public partial class ApprovedAccounts
     {
+        readonly Paging paging = new();
+        bool loading = true;
+        bool failed;
+        string search = string.Empty;
         private List<AdminDto> Accounts { get; set; } = new();
         private List<AdminDto> FilteredAccounts { get; set; } = new();
         private AdminDto Account { get; set; } = new();
@@ -11,12 +17,21 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
 
         protected override async Task OnInitializedAsync()
         {
-            Accounts = await adminClient.GetRegisteredAccounts(await tokenProvider.GetTokenAsync());
-            FilteredAccounts = Accounts!;
+            var token = await tokenProvider.GetTokenAsync();
+            var loaded = await DashboardSummary.TryLoad(() => adminClient.GetRegisteredAccounts(token));
+            failed = loaded is null;
+            Accounts = loaded ?? new();
+            UpdateFilteredApproved(search);
+            loading = false;
         }
 
         void UpdateFilteredApproved(string searchItem)
         {
+            if (searchItem != search)
+                paging.Restart();
+
+            search = searchItem;
+
             if (string.IsNullOrEmpty(searchItem))
                 FilteredAccounts = Accounts!;
             else

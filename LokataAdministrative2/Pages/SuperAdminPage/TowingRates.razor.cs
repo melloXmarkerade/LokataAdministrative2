@@ -1,21 +1,31 @@
 ﻿using CurrieTechnologies.Razor.SweetAlert2;
 using LokataAdministrative2.Models;
 using System.Xml.Linq;
+using LokataAdministrative2.Services.Dashboard;
+using LokataAdministrative2.Services;
 
 namespace LokataAdministrative2.Pages.SuperAdminPage
 {
     public partial class TowingRates
     {
-
+        readonly Paging paging = new();
+        bool loading = true;
+        bool failed;
         bool IsSaveRate = false;
         bool ViewRatePopup = false;
         string FeeToString = "";
         public List<TowingRateDto> towingRates { get; set; } = new();
         public TowingRateDto? TowingRate { get; set; }
 
-        protected override async Task OnInitializedAsync()
+        protected override Task OnInitializedAsync() => LoadRates();
+
+        private async Task LoadRates()
         {
-            towingRates = await towingClient.GetAllRequest(await tokenProvider.GetTokenAsync());
+            var token = await tokenProvider.GetTokenAsync();
+            var loaded = await DashboardSummary.TryLoad(() => towingClient.GetAllRequest(token));
+            failed = loaded is null;
+            towingRates = loaded ?? new();
+            loading = false;
         }
 
         private void AddTowingRate()
@@ -40,7 +50,7 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
             TowingRate!.Fee = result;
             await towingClient.PostRequest(TowingRate!, await tokenProvider.GetTokenAsync());
             Thread.Sleep(1000);
-            towingRates = await towingClient.GetAllRequest(await tokenProvider.GetTokenAsync());
+            await LoadRates();
 
             await Swal.FireAsync(new SweetAlertOptions
             {

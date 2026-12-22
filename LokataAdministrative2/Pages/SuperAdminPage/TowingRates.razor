@@ -16,7 +16,7 @@
         </tr>
     </thead>
     <tbody>
-        @foreach (var towing in towingRates)
+        @foreach (var towing in paging.Rows(towingRates))
         {
             <tr>
                 <td class="no">@(towingRates.IndexOf(towing) + 1)</td>
@@ -29,7 +29,9 @@
         }
     </tbody>
 </table>
+<TableStatus Items="towing rates" Loading="loading" Failed="failed" Count="towingRates.Count" />
 </div>
+<Pager Rows="paging" Total="towingRates.Count" Changed="StateHasChanged" />
 
 @if (ViewRatePopup)
 {

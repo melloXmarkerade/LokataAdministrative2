@@ -18,7 +18,7 @@
         </tr>
     </thead>
     <tbody>
-        @foreach (var area in ImpoundAreas!)
+        @foreach (var area in paging.Rows(ImpoundAreas))
         {
             <tr>
                 <td class="no">@(ImpoundAreas.IndexOf(area) + 1)</td>
@@ -33,7 +33,9 @@
         }
     </tbody>
 </table>
+<TableStatus Items="impounding areas" Loading="loading" Failed="failed" Count="ImpoundAreas.Count" />
 </div>
+<Pager Rows="paging" Total="ImpoundAreas.Count" Changed="StateHasChanged" />
 @if (ViewAreaPopup)
 {
     <EditForm Model="Area" OnValidSubmit="SaveArea">

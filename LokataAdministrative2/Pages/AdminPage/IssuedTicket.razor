@@ -26,7 +26,7 @@
             </tr>
         </thead>
         <tbody>
-            @foreach (var item in filteredTickets)
+            @foreach (var item in paging.Rows(filteredTickets))
             {
                 <tr>
                     <td class="no">@(filteredTickets.IndexOf(item) + 1)</td>
@@ -49,6 +49,7 @@
     </table>
     <TableStatus Items="tickets" Loading="ticketsLoading" Failed="citationList is null" Count="filteredTickets.Count" Search="@search" />
     </div>
+    <Pager Rows="paging" Total="filteredTickets.Count" Changed="StateHasChanged" />
 </div>
 
 @if (citationList is not null)

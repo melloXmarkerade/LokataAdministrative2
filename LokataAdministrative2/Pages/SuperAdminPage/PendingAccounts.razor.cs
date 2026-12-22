@@ -1,19 +1,31 @@
 ﻿using CurrieTechnologies.Razor.SweetAlert2;
 using LokataAdministrative2.Models.Users;
+using LokataAdministrative2.Services.Dashboard;
+using LokataAdministrative2.Services;
 
 namespace LokataAdministrative2.Pages.SuperAdminPage
 {
     public partial class PendingAccounts
     {
+        readonly Paging paging = new();
+        bool loading = true;
+        bool failed;
+        string search = string.Empty;
         private List<AdminDto> Accounts { get; set; } = new();
         private List<AdminDto> FilteredAccounts { get; set; } = new();
         private AdminDto Account { get; set; } = new();
         private bool AccountPopup { get; set; } = false;
 
-        protected override async Task OnInitializedAsync()
+        protected override Task OnInitializedAsync() => LoadAccounts();
+
+        private async Task LoadAccounts()
         {
-            Accounts = await adminClient.GetAllRequest(await tokenProvider.GetTokenAsync());
-            FilteredAccounts = Accounts;
+            var token = await tokenProvider.GetTokenAsync();
+            var loaded = await DashboardSummary.TryLoad(() => adminClient.GetAllRequest(token));
+            failed = loaded is null;
+            Accounts = loaded ?? new();
+            UpdateFilteredPending(search);
+            loading = false;
         }
 
         private void ViewAccount(AdminDto account)
@@ -56,7 +68,7 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
 
             if(success.IsConfirmed)
             {
-                await OnInitializedAsync();
+                await LoadAccounts();
                 AccountCloseDialog();
             }
         }
@@ -108,6 +120,11 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
 
         void UpdateFilteredPending(string searchItem)
         {
+            if (searchItem != search)
+                paging.Restart();
+
+            search = searchItem;
+
             if (string.IsNullOrEmpty(searchItem))
                 FilteredAccounts = Accounts!;
             else

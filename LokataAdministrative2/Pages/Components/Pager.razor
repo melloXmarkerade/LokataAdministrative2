@@ -1,0 +1,50 @@
+@* Goes under a table: how many rows to show, which ones are shown, and buttons to change page. Hidden while there are no rows. *@
+@if (Total > 0)
+{
+    <nav class="pager" aria-label="Table pages">
+        <label class="pager-size">
+            Rows per page
+            <select class="form-select" value="@Rows.Size" @onchange="ChangeSize">
+                @foreach (var size in Paging.Sizes)
+                {
+                    <option value="@size">@size</option>
+                }
+            </select>
+        </label>
+        <span class="pager-rows" role="status">@(Skipped + 1)–@(Math.Min(Skipped + Rows.Size, Total)) of @Total</span>
+        <div class="pager-buttons">
+            <button type="button" class="btn btn-light" disabled="@(Page == 1)" @onclick="() => GoTo(Page - 1)">
+                <Icon Name="chevron" Class="pager-previous" /> Previous
+            </button>
+            <span>Page @Page of @Rows.PageCount(Total)</span>
+            <button type="button" class="btn btn-light" disabled="@(Page == Rows.PageCount(Total))" @onclick="() => GoTo(Page + 1)">
+                Next <Icon Name="chevron" Class="pager-next" />
+            </button>
+        </div>
+    </nav>
+}
+
+@code {
+    [Parameter, EditorRequired] public Paging Rows { get; set; } = new();
+    /// <summary>How many rows there are on all pages together.</summary>
+    [Parameter, EditorRequired] public int Total { get; set; }
+    /// <summary>Lets the page draw its table again.</summary>
+    [Parameter, EditorRequired] public EventCallback Changed { get; set; }
+
+    private int Page => Rows.Page(Total);
+    private int Skipped => Rows.Skipped(Total);
+
+    private Task GoTo(int page)
+    {
+        Rows.GoTo(page, Total);
+        return Changed.InvokeAsync();
+    }
+
+    private Task ChangeSize(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var size))
+            Rows.Resize(size, Total);
+
+        return Changed.InvokeAsync();
+    }
+}

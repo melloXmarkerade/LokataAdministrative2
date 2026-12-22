@@ -54,7 +54,7 @@ namespace LokataAdministrative2.Services
         {
             AuthenticateToken(token);
             var response = await impoundingService.GetAsync("api/tracking");
-            if (!response.IsSuccessStatusCode) return new();
+            if (!response.IsSuccessStatusCode) return null!;
 
             return await response.Content.ReadFromJsonAsync<List<ImpoundedAreaDto>>() ?? new();
         }

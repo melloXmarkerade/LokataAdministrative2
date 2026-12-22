@@ -1,20 +1,31 @@
 ﻿using CurrieTechnologies.Razor.SweetAlert2;
 using LokataAdministrative2.Models;
 using System.Threading.Channels;
+using LokataAdministrative2.Services.Dashboard;
+using LokataAdministrative2.Services;
 
 namespace LokataAdministrative2.Pages.SuperAdminPage
 {
     public partial class StorageRates
     {
+        readonly Paging paging = new();
+        bool loading = true;
+        bool failed;
         bool IsSaveRate = false;
         bool ViewRatePopup = false;
         string FeeToString = "";
         public List<StorageRateDto> storageRates { get; set; } = new();
         public StorageRateDto? StorageRate { get; set; }
 
-        protected override async Task OnInitializedAsync()
+        protected override Task OnInitializedAsync() => LoadRates();
+
+        private async Task LoadRates()
         {
-            storageRates = await storageClient.GetAllRequest(await tokenProvider.GetTokenAsync());
+            var token = await tokenProvider.GetTokenAsync();
+            var loaded = await DashboardSummary.TryLoad(() => storageClient.GetAllRequest(token));
+            failed = loaded is null;
+            storageRates = loaded ?? new();
+            loading = false;
         }
 
         private void AddStorageRate()
@@ -39,7 +50,7 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
             StorageRate!.Fee = result;
             await storageClient.PostRequest(StorageRate!, await tokenProvider.GetTokenAsync());
             Thread.Sleep(1000);
-            storageRates = await storageClient.GetAllRequest(await tokenProvider.GetTokenAsync());
+            await LoadRates();
 
             await Swal.FireAsync(new SweetAlertOptions
             {

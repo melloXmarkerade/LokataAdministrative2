@@ -15,7 +15,7 @@
         </tr>
     </thead>
     <tbody>
-        @foreach (var req in FilteredAccounts)
+        @foreach (var req in paging.Rows(FilteredAccounts))
         {
             <tr>
                 <td class="no">@(Accounts.IndexOf(req) + 1)</td>
@@ -28,7 +28,9 @@
         }
     </tbody>
 </table>
+<TableStatus Items="approved accounts" Loading="loading" Failed="failed" Count="FilteredAccounts.Count" Search="@search" />
 </div>
+<Pager Rows="paging" Total="FilteredAccounts.Count" Changed="StateHasChanged" />
 @if (AccountPopup)
 {
     <div class="modal" tabindex="-1" style="display:block">

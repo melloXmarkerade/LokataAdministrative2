@@ -17,7 +17,7 @@
         </tr>
     </thead>
     <tbody>
-        @foreach (var req in Receipts)
+        @foreach (var req in paging.Rows(Receipts))
         {
             <tr>
                 <td class="no">@(Receipts.IndexOf(req) + 1)</td>
@@ -30,7 +30,9 @@
         }
     </tbody>
 </table>
+<TableStatus Items="submitted receipts" Loading="loading" Failed="failed" Count="Receipts.Count" />
 </div>
+<Pager Rows="paging" Total="Receipts.Count" Changed="StateHasChanged" />
 @if (ReceiptPopup)
 {
     <div class="modal" tabindex="-1" style="display:block">

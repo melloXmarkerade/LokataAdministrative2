@@ -9,6 +9,7 @@ namespace LokataAdministrative2.Pages
     {
         private const int ChartDays = 30;
         private const int AreasShown = 5;
+        private const int TicketsShown = 5;
 
         private class Card
         {
@@ -76,6 +77,7 @@ namespace LokataAdministrative2.Pages
                     ((await DashboardSummary.TryLoad(() => adminClient.GetAllRequest(token)))?.Count, "waiting for approval")));
             }
 
+            StateHasChanged(); // show the cards now, before their counts arrive
             await Task.WhenAll(loads);
         }
 

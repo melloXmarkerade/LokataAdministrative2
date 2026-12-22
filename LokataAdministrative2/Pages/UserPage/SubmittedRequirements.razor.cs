@@ -2,11 +2,16 @@ using CurrieTechnologies.Razor.SweetAlert2;
 using LokataAdministrative2.Models;
 using LokataAdministrative2.Models.Users;
 using LokataAdministrative2.Services.Review;
+using LokataAdministrative2.Services.Dashboard;
+using LokataAdministrative2.Services;
 
 namespace LokataAdministrative2.Pages.UserPage
 {
     public partial class SubmittedRequirements
     {
+        readonly Paging paging = new();
+        bool loading = true;
+        bool failed;
         private List<UserRequirement> Requirements { get; set; } = new();
         private UserRequirement Requirement { get; set; } = new();
         private string InputText { get; set; } = string.Empty;
@@ -17,7 +22,10 @@ namespace LokataAdministrative2.Pages.UserPage
         protected override async Task OnInitializedAsync()
         {
             token = await tokenProvider.GetTokenAsync();
-            Requirements = await userRequirement.GetAllRequest(token);
+            var loaded = await DashboardSummary.TryLoad(() => userRequirement.GetAllRequest(token));
+            failed = loaded is null;
+            Requirements = loaded ?? new();
+            loading = false;
         }
 
         private void ViewRequirement(UserRequirement req)

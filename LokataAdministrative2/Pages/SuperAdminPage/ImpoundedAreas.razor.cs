@@ -1,19 +1,29 @@
 ﻿using CurrieTechnologies.Razor.SweetAlert2;
 using LokataAdministrative2.Models.Citation;
+using LokataAdministrative2.Services.Dashboard;
+using LokataAdministrative2.Services;
 
 namespace LokataAdministrative2.Pages.SuperAdminPage
 {
     public partial class ImpoundedAreas
     {
+        readonly Paging paging = new();
+        bool loading = true;
+        bool failed;
         bool ViewAreaPopup = false;
         bool SaveImpoundArea = false;
         public List<ImpoundedAreaDto> ImpoundAreas { get; set; } = new();
         public ImpoundedAreaDto? Area { get; set; }
 
-        protected override async Task OnInitializedAsync()
+        protected override Task OnInitializedAsync() => LoadAreas();
+
+        private async Task LoadAreas()
         {
             var token = await tokenProvider.GetTokenAsync();
-            ImpoundAreas = await impoundingClient.GetAllRequest(token);
+            var loaded = await DashboardSummary.TryLoad(() => impoundingClient.GetAllRequest(token));
+            failed = loaded is null;
+            ImpoundAreas = loaded ?? new();
+            loading = false;
         }
 
         private void AddImpoundedArea()
@@ -28,7 +38,7 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
             if (!await Saved(token => impoundingClient.PostRequest(Area!, token)))
                 return;
 
-            ImpoundAreas = await impoundingClient.GetAllRequest(await tokenProvider.GetTokenAsync());
+            await LoadAreas();
 
             await Swal.FireAsync(new SweetAlertOptions
             {

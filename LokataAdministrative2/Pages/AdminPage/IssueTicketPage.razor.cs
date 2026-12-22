@@ -162,7 +162,7 @@ namespace LokataAdministrative2.Pages.AdminPage
             categories = await violationCatClient.GetAllRequest(token);
             storages = await storageClient.GetAllRequest(token);
             towings = await towingClient.GetAllRequest(token);
-            impoundingAreas = await impoundingClient.GetAllRequest(token);
+            impoundingAreas = await impoundingClient.GetAllRequest(token) ?? new();
         }
 
         private async void ProvinceClicked(ChangeEventArgs provinceEvent)

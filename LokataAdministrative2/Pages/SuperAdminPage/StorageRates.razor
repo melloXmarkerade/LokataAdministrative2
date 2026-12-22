@@ -16,7 +16,7 @@
         </tr>
     </thead>
     <tbody>
-        @foreach (var storage in storageRates)
+        @foreach (var storage in paging.Rows(storageRates))
         {
             <tr>
                 <td class="no">@(storageRates.IndexOf(storage) + 1)</td>
@@ -29,7 +29,9 @@
         }
     </tbody>
 </table>
+<TableStatus Items="storage rates" Loading="loading" Failed="failed" Count="storageRates.Count" />
 </div>
+<Pager Rows="paging" Total="storageRates.Count" Changed="StateHasChanged" />
 
 @if (ViewRatePopup)
 {

@@ -199,8 +199,35 @@ a, .btn-link {
     line-height: 40px;
 }
 
-.stat-loading {
-    color: var(--muted);
+/* Grey bars in the places the dashboard's text will fill */
+.skeleton {
+    display: inline-block;
+    height: 12px;
+    background: #e6e6e8;
+    border-radius: 4px;
+    vertical-align: middle;
+    animation: skeleton 1.6s ease-in-out infinite;
+}
+
+.area-list div > .skeleton {
+    align-self: center;
+    margin: 4px 0;
+}
+
+.skeleton-track {
+    display: block;
+    height: 6px;
+    margin-top: 8px;
+}
+
+.skeleton-row {
+    pointer-events: none;
+}
+
+@keyframes skeleton {
+    50% {
+        opacity: .5;
+    }
 }
 
 .dash-main {
@@ -634,6 +661,60 @@ a, .btn-link {
     text-align: center;
 }
 
+/* Under a table: rows per page, which rows, previous and next */
+
+.pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    margin: -8px 0 24px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.pager-size {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+    .pager-size .form-select {
+        width: 76px;
+    }
+
+.pager-buttons {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: auto;
+}
+
+.pager .btn:disabled {
+    background: transparent;
+    border-color: var(--line);
+    color: var(--muted);
+}
+
+.pager-previous {
+    transform: rotate(90deg);
+}
+
+.pager-next {
+    transform: rotate(-90deg);
+}
+
+@media (max-width: 575.98px) {
+    .pager {
+        justify-content: space-between;
+    }
+
+    .pager-buttons {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+
 /* Loading: a traffic light going from green to yellow to red */
 
 .loader {
@@ -712,6 +793,26 @@ a, .btn-link {
     white-space: nowrap;
 }
 
+/* The dashboard's chart: a circle, as tall as the loaded chart so the page does not jump */
+.road-panel .loader {
+    min-height: 392px;
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid #3a3a3e;
+    border-top-color: var(--paint);
+    border-radius: 50%;
+    animation: spin .9s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
 @keyframes loader-lamp {
     0%, 30% {
         opacity: 1;
@@ -738,6 +839,10 @@ a, .btn-link {
         margin-top: 12px;
         clip-path: none;
         color: var(--muted);
+    }
+
+    .road-panel .loader-label {
+        color: var(--on-asphalt-2);
     }
 }
 

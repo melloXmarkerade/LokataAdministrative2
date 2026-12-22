@@ -2,11 +2,16 @@ using CurrieTechnologies.Razor.SweetAlert2;
 using LokataAdministrative2.Models;
 using LokataAdministrative2.Models.Users;
 using LokataAdministrative2.Services.Review;
+using LokataAdministrative2.Services.Dashboard;
+using LokataAdministrative2.Services;
 
 namespace LokataAdministrative2.Pages.UserPage
 {
     public partial class UserSubmittedReciept
     {
+        readonly Paging paging = new();
+        bool loading = true;
+        bool failed;
         private List<UserReceipt> Receipts { get; set; } = new();
         private UserRequirement? UserReq { get; set; }
         private UserReceipt Receipt { get; set; } = new();
@@ -20,7 +25,10 @@ namespace LokataAdministrative2.Pages.UserPage
         protected override async Task OnInitializedAsync()
         {
             token = await tokenProvider.GetTokenAsync();
-            Receipts = await userReceipt.GetAllRequest(token);
+            var loaded = await DashboardSummary.TryLoad(() => userReceipt.GetAllRequest(token));
+            failed = loaded is null;
+            Receipts = loaded ?? new();
+            loading = false;
         }
 
         private async Task ViewReceipt(UserReceipt receipt)

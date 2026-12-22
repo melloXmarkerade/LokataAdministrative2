@@ -18,7 +18,7 @@
         </tr>
     </thead>
     <tbody>
-        @foreach (var cha in PaymentChannels)
+        @foreach (var cha in paging.Rows(PaymentChannels))
         {
             <tr>
                 <td class="no">@(PaymentChannels.IndexOf(cha) + 1)</td>
@@ -32,7 +32,9 @@
         }
     </tbody>
 </table>
+<TableStatus Items="payment channels" Loading="loading" Failed="failed" Count="PaymentChannels.Count" />
 </div>
+<Pager Rows="paging" Total="PaymentChannels.Count" Changed="StateHasChanged" />
 
 @if (ViewChannelPopup)
 {

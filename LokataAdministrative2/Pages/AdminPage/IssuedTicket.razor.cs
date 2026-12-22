@@ -6,11 +6,13 @@ using LokataAdministrative2.Pages.SuperAdminPage;
 using LokataAdministrative2.Services.Review;
 using LokataAdministrative2.Services.Tickets;
 using Microsoft.AspNetCore.Components;
+using LokataAdministrative2.Services;
 
 namespace LokataAdministrative2.Pages.AdminPage
 {
     public partial class IssuedTicket
     {
+        readonly Paging paging = new();
         [Parameter]
         public bool SelectProfessional { get; set; } = false;
 
@@ -112,11 +114,14 @@ namespace LokataAdministrative2.Pages.AdminPage
             Categories = await violationCatClient.GetAllRequest(token);
             storages = await storageClient.GetAllRequest(token);
             towings = await towingClient.GetAllRequest(token);
-            impoundingAreas = await impoundingClient.GetAllRequest(token);
+            impoundingAreas = await impoundingClient.GetAllRequest(token) ?? new();
         }
 
         void UpdateFilteredTicket(string searchItem)
         {
+            if (searchItem != search)
+                paging.Restart();
+
             search = searchItem;
 
             if (string.IsNullOrEmpty(searchItem) || citationList is null)

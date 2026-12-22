@@ -18,7 +18,7 @@
         </tr>
     </thead>
     <tbody>
-        @foreach (var vehicle in filteredVehicles)
+        @foreach (var vehicle in paging.Rows(filteredVehicles))
         {
             <tr>
                 <td class="no">@(filteredVehicles.IndexOf(vehicle) + 1)</td>
@@ -35,6 +35,7 @@
 </table>
 <TableStatus Items="impounded vehicles" Loading="vehiclesLoading" Failed="vehicleList is null" Count="filteredVehicles.Count" Search="@search" />
 </div>
+<Pager Rows="paging" Total="filteredVehicles.Count" Changed="StateHasChanged" />
 @if (VehiclePopup)
 {
     <div class="modal" tabindex="-1" style="display:block">

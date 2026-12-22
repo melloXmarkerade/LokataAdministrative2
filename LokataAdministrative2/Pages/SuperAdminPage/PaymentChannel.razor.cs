@@ -1,18 +1,29 @@
 ﻿using CurrieTechnologies.Razor.SweetAlert2;
 using LokataAdministrative2.Models;
+using LokataAdministrative2.Services.Dashboard;
+using LokataAdministrative2.Services;
 
 namespace LokataAdministrative2.Pages.SuperAdminPage
 {
     public partial class PaymentChannel
     {
+        readonly Paging paging = new();
+        bool loading = true;
+        bool failed;
         bool IsSaveChannel = false;
         bool ViewChannelPopup = false;
         public List<PaymentChannelDto> PaymentChannels { get; set; } = new();
         public PaymentChannelDto? Channel { get; set; }
 
-        protected override async Task OnInitializedAsync()
+        protected override Task OnInitializedAsync() => LoadChannels();
+
+        private async Task LoadChannels()
         {
-            PaymentChannels = await paymentClient.GetAllRequest(await tokenProvider.GetTokenAsync());
+            var token = await tokenProvider.GetTokenAsync();
+            var loaded = await DashboardSummary.TryLoad(() => paymentClient.GetAllRequest(token));
+            failed = loaded is null;
+            PaymentChannels = loaded ?? new();
+            loading = false;
         }
 
         private void AddPaymentChannel()
@@ -27,7 +38,7 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
         {
             await paymentClient.PostRequest(Channel!, await tokenProvider.GetTokenAsync());
             Thread.Sleep(1000);
-            PaymentChannels = await paymentClient.GetAllRequest(await tokenProvider.GetTokenAsync());
+            await LoadChannels();
 
             await Swal.FireAsync(new SweetAlertOptions
             {

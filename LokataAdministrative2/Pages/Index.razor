@@ -14,8 +14,8 @@
             <span class="stat-label">@card.Label</span>
             @if (card.Loading)
             {
-                <span class="stat-value stat-loading">…</span>
-                <span class="stat-note">Loading</span>
+                <span class="stat-value" role="status" aria-label="Loading"><span class="skeleton" style="width:48px;height:24px"></span></span>
+                <span class="stat-note"><span class="skeleton" style="width:96px"></span></span>
             }
             else
             {
@@ -30,7 +30,10 @@
     <section class="road-panel" aria-label="Tickets recorded per day">
         @if (ticketsLoading)
         {
-            <p class="panel-note">Loading tickets</p>
+            <div class="loader" role="status">
+                <span class="spinner" aria-hidden="true"></span>
+                <span class="loader-label">Loading tickets</span>
+            </div>
         }
         else if (ticketsPerDay is null)
         {
@@ -50,7 +53,16 @@
         <h2 class="section-title" id="held-title">Vehicles held by area</h2>
         @if (vehiclesLoading)
         {
-            <p>Loading vehicles</p>
+            <span class="visually-hidden" role="status">Loading vehicles</span>
+            <ul class="area-list" aria-hidden="true">
+                @for (var row = 0; row < AreasShown; row++)
+                {
+                    <li>
+                        <div><span class="skeleton" style="width:@(new[] { 60, 44, 52 }[row % 3])%"></span><span class="skeleton" style="width:16px"></span></div>
+                        <span class="skeleton skeleton-track"></span>
+                    </li>
+                }
+            </ul>
         }
         else if (vehiclesPerArea is null)
         {
@@ -81,42 +93,48 @@
     <a href="issuedticket">View all tickets</a>
 </div>
 <div class="table-card">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>TCT No.</th>
+                <th>Driver</th>
+                <th>Plate No.</th>
+                <th>Date recorded</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (ticketsLoading)
+            {
+                @for (var row = 0; row < TicketsShown; row++)
+                {
+                    <tr class="skeleton-row" aria-hidden="true">
+                        <td><span class="skeleton" style="width:56px"></span></td>
+                        <td><span class="skeleton" style="width:@(new[] { 128, 104, 116 }[row % 3])px"></span></td>
+                        <td><span class="skeleton" style="width:84px;height:24px"></span></td>
+                        <td><span class="skeleton" style="width:136px"></span></td>
+                        <td><span class="skeleton" style="width:72px"></span></td>
+                    </tr>
+                }
+            }
+            @foreach (var ticket in DashboardSummary.Latest(tickets ?? new(), TicketsShown))
+            {
+                <tr>
+                    <td>@ticket.TctNo</td>
+                    <td>@ticket.FirstName @ticket.LastName</td>
+                    <td><Plate Number="@ticket.VehicleDescription?.PlateNo" /></td>
+                    <td>@ticket.DateRecord</td>
+                    <td><StatusBadge Status="@(ticket.IsSettled ? "Settled" : "Unsettled")" /></td>
+                </tr>
+            }
+        </tbody>
+    </table>
     @if (ticketsLoading)
     {
-        <p class="table-note">Loading tickets</p>
-    }
-    else if (tickets is null)
-    {
-        <p class="table-note">Tickets could not be loaded. Sign in again if this keeps happening.</p>
-    }
-    else if (tickets.Count == 0)
-    {
-        <p class="table-note">No tickets recorded yet</p>
+        <span class="visually-hidden" role="status">Loading tickets</span>
     }
     else
     {
-        <table class="table table-hover">
-            <thead>
-                <tr>
-                    <th>TCT No.</th>
-                    <th>Driver</th>
-                    <th>Plate No.</th>
-                    <th>Date recorded</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var ticket in DashboardSummary.Latest(tickets, 5))
-                {
-                    <tr>
-                        <td>@ticket.TctNo</td>
-                        <td>@ticket.FirstName @ticket.LastName</td>
-                        <td><Plate Number="@ticket.VehicleDescription?.PlateNo" /></td>
-                        <td>@ticket.DateRecord</td>
-                        <td><StatusBadge Status="@(ticket.IsSettled ? "Settled" : "Unsettled")" /></td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+        <TableStatus Items="tickets" Failed="tickets is null" Count="tickets?.Count ?? 0" />
     }
 </div>

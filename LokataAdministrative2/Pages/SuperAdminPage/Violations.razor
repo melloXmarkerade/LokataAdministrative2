@@ -17,7 +17,7 @@
         </tr>
     </thead>
     <tbody>
-        @foreach (var violation in ViolationList)
+        @foreach (var violation in paging.Rows(ViolationList))
         {
             <tr>
                 <td class="no">@(ViolationList.IndexOf(violation) + 1)</td>
@@ -30,7 +30,9 @@
         }
     </tbody>
 </table>
+<TableStatus Items="violations" Loading="loading" Failed="failed" Count="ViolationList.Count" />
 </div>
+<Pager Rows="paging" Total="ViolationList.Count" Changed="StateHasChanged" />
 
 @if (ViewViolationPopup)
 {

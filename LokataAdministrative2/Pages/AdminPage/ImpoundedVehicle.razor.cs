@@ -3,11 +3,13 @@ using LokataAdministrative2.Models;
 using LokataAdministrative2.Models.Citation;
 using LokataAdministrative2.Models.Users;
 using LokataAdministrative2.Services.Review;
+using LokataAdministrative2.Services;
 
 namespace LokataAdministrative2.Pages.AdminPage
 {
     public partial class ImpoundedVehicle
     {
+        readonly Paging paging = new();
         string token = string.Empty;
         VehicleDto? opening;
         UserReceipt? receipt;
@@ -40,11 +42,14 @@ namespace LokataAdministrative2.Pages.AdminPage
                 return;
 
             StateHasChanged(); // show the vehicles now; the areas are only for the pop-up
-            impoundingAreas = await impoundingClient.GetAllRequest(token);
+            impoundingAreas = await impoundingClient.GetAllRequest(token) ?? new();
         }
 
         void UpdateFilteredVehicle(string searchItem)
         {
+            if (searchItem != search)
+                paging.Restart();
+
             search = searchItem;
 
             if (string.IsNullOrEmpty(searchItem) || vehicleList is null)
