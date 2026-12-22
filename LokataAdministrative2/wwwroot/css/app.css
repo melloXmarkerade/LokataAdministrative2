@@ -629,6 +629,118 @@ a, .btn-link {
     color: var(--muted);
 }
 
+.table-note-center {
+    padding: 64px 20px;
+    text-align: center;
+}
+
+/* Loading: a traffic light going from green to yellow to red */
+
+.loader {
+    position: relative;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    min-height: 360px;
+    animation: fade .2s .15s var(--ease) both;
+}
+
+.loader-light {
+    position: relative;
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding: 8px;
+    background: var(--asphalt);
+    border-radius: 12px;
+}
+
+    /* The pole */
+    .loader-light::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: calc(50% - 3px);
+        width: 6px;
+        height: 16px;
+        background: #77777d;
+    }
+
+    .loader-light span {
+        width: 20px;
+        height: 20px;
+        overflow: hidden;
+        background: #3a3a3e;
+        border-radius: 50%;
+    }
+
+        .loader-light span::before {
+            content: "";
+            display: block;
+            height: 100%;
+            background: var(--lamp);
+            opacity: 0;
+            animation: loader-lamp 2.4s linear infinite;
+        }
+
+.loader-green {
+    --lamp: #2fb35f;
+}
+
+.loader-yellow {
+    --lamp: var(--paint);
+}
+
+.loader-red {
+    --lamp: #e5484d;
+}
+
+.loader-light .loader-yellow::before {
+    animation-delay: -1.6s;
+}
+
+.loader-light .loader-red::before {
+    animation-delay: -.8s;
+}
+
+.loader-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+@keyframes loader-lamp {
+    0%, 30% {
+        opacity: 1;
+    }
+
+    33.3%, 96.7% {
+        opacity: 0;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loader-light .loader-yellow::before {
+        opacity: 1;
+    }
+
+    .loader-label {
+        position: static;
+        width: auto;
+        height: auto;
+        margin-top: 12px;
+        clip-path: none;
+        color: var(--muted);
+    }
+}
+
 .status {
     display: inline-flex;
     align-items: center;
@@ -1097,6 +1209,15 @@ div.detail-row .detail-summary {
     .detail-body .table + .btn {
         margin-top: 16px;
     }
+
+.impound-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin-top: 12px;
+    color: var(--text-2);
+}
 
 .detail-fields {
     display: grid;

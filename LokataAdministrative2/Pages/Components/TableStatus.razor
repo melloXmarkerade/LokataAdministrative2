@@ -1,0 +1,22 @@
+@* Goes under a table's header when there are no rows to show: loading, failed, empty or nothing found. *@
+@if (Loading)
+{
+    <Loader Label="@($"Loading {Items}")" />
+}
+else if (Failed)
+{
+    <p class="table-note table-note-center">The @Items could not be loaded. Sign in again if this keeps happening.</p>
+}
+else if (Count == 0)
+{
+    <p class="table-note table-note-center">@(string.IsNullOrEmpty(Search) ? $"No {Items} yet" : $"No {Items} match your search")</p>
+}
+
+@code {
+    /// <summary>What the table lists, in lower case and plural, such as "tickets".</summary>
+    [Parameter, EditorRequired] public string Items { get; set; } = string.Empty;
+    [Parameter] public bool Loading { get; set; }
+    [Parameter] public bool Failed { get; set; }
+    [Parameter] public int Count { get; set; }
+    [Parameter] public string? Search { get; set; }
+}

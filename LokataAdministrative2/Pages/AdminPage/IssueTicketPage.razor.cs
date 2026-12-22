@@ -2,6 +2,7 @@
 using LokataAdministrative2.Enums;
 using LokataAdministrative2.Models;
 using LokataAdministrative2.Models.Citation;
+using LokataAdministrative2.Services.Tickets;
 using Microsoft.AspNetCore.Components;
 
 namespace LokataAdministrative2.Pages.AdminPage
@@ -66,8 +67,19 @@ namespace LokataAdministrative2.Pages.AdminPage
             userViolation = new();
         }
 
-        private void SavePaymentsummary()
+        private async Task SavePaymentsummary()
         {
+            if (!TicketImpound.CanSave(storageRate, impoundingArea))
+            {
+                await Swal.FireAsync(new SweetAlertOptions
+                {
+                    Title = "Select a storage rate and an impounding area",
+                    Icon = SweetAlertIcon.Info
+                });
+
+                return;
+            }
+
             paymentSummary = new()
             {
                 StorageRate = storageRate,

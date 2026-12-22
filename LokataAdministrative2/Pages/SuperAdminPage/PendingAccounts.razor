@@ -58,13 +58,10 @@
                             <TextLabelComponent Label="Username" Value="@Account.Username" />
                         </div>
 
-                        <div class="col-md-4 mb-3">
-                            <TextLabelComponent Label="Password" Value="@Account.Password" />
-                        </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Decline</button>
+                    <button type="button" class="btn btn-danger" @onclick="DeclineAccount">Decline</button>
                     <button type="button" class="btn btn-primary" @onclick=AprroveAccount>Approve</button>
                 </div>
             </div>

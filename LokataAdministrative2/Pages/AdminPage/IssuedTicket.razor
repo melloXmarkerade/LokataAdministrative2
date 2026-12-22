@@ -10,54 +10,49 @@
     </AuthorizeView>
 </PageHeader>
 
-@if(citationList is null)
-{
-    <p class="table-note">Loading...</p>
-}
-else
-{
-    <div>
-        <SearchBar Items="citationList" OnSearch="UpdateFilteredTicket"></SearchBar>
+<div>
+    <SearchBar Items="citationList" OnSearch="UpdateFilteredTicket"></SearchBar>
 
-        <div class="table-card">
-        <table class="table table-hover">
-            <thead>
+    <div class="table-card">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th class="no">No.</th>
+                <th>TCT No.</th>
+                <th>License No.</th>
+                <th>Date recorded</th>
+                <th>Status</th>
+                <th class="actions">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in filteredTickets)
+            {
                 <tr>
-                    <th class="no">No.</th>
-                    <th>TCT No.</th>
-                    <th>License No.</th>
-                    <th>Date recorded</th>
-                    <th>Status</th>
-                    <th class="actions">Actions</th>
+                    <td class="no">@(filteredTickets.IndexOf(item) + 1)</td>
+                    <td>@item.TctNo</td>
+                    <td>@item.LicenseNo</td>
+                    <td>@item.DateRecord</td>
+                    <td><StatusBadge Status="@(item.IsSettled ? "Settled" : "Unsettled")" /></td>
+                    <td class="actions">
+                        <AuthorizeView Roles="Admin">
+                            <button type="button" class="btn btn-row" @onclick="(async () => await EditTicket(item))">Edit</button>
+                            <button type="button" class="btn btn-row btn-row-danger" @onclick="(()=> DeleteCitation(item.Id!))">Delete</button>
+                        </AuthorizeView>
+                        <AuthorizeView Roles="SuperAdmin">
+                            <button type="button" class="btn btn-row" @onclick="(() => ViewTicket(item))">View</button>
+                        </AuthorizeView>
+                    </td>
                 </tr>
-            </thead>
-            <tbody>
-                @if (filteredTickets != null)
-                {
-                    @foreach (var item in filteredTickets)
-                    {
-                        <tr>
-                            <td class="no">@(filteredTickets.IndexOf(item) + 1)</td>
-                            <td>@item.TctNo</td>
-                            <td>@item.LicenseNo</td>
-                            <td>@item.DateRecord</td>
-                            <td><StatusBadge Status="@(item.IsSettled ? "Settled" : "Unsettled")" /></td>
-                            <td class="actions">
-                                <AuthorizeView Roles="Admin">
-                                    <button type="button" class="btn btn-row" @onclick="(async () => await EditTicket(item))">Edit</button>
-                                    <button type="button" class="btn btn-row btn-row-danger" @onclick="(()=> DeleteCitation(item.Id!))">Delete</button>
-                                </AuthorizeView>
-                                <AuthorizeView Roles="SuperAdmin">
-                                    <button type="button" class="btn btn-row" @onclick="(() => ViewTicket(item))">View</button>
-                                </AuthorizeView>
-                            </td>
-                        </tr>
-                    }
-                }
-            </tbody>
-        </table>
-        </div>
+            }
+        </tbody>
+    </table>
+    <TableStatus Items="tickets" Loading="ticketsLoading" Failed="citationList is null" Count="filteredTickets.Count" Search="@search" />
     </div>
+</div>
+
+@if (citationList is not null)
+{
     //Modal for Admin Edit Ticket
     if (@Popup)
     {
@@ -327,14 +322,14 @@ else
                                                             <div class="modal-dialog modal-lg modal-dialog-centered">
                                                                 <div class="modal-content">
                                                                     <div class="modal-header">
-                                                                        <h5 class="modal-title">Add storage and towing rates</h5>
+                                                                        <h5 class="modal-title">Storage and towing rates</h5>
                                                                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @onclick=ClosePaymentSummary></button>
                                                                     </div>
                                                                     <div class="modal-body">
                                                                         <div class="row">
                                                                             <div class="col-md-4 mb-3">
                                                                                 <label class="form-label">Storage rate</label>
-                                                                                <select class="form-select" @onchange="StorageRateClicked">
+                                                                                <select class="form-select" value="@(storageRate?.Id ?? "0")" @onchange="StorageRateClicked">
                                                                                     <option value="0">Select a vehicle type</option>
                                                                                     @foreach (var item in storages)
                                                                                     {
@@ -345,7 +340,7 @@ else
 
                                                                             <div class="col-md-4 mb-3">
                                                                                 <label class="form-label">Towing rate</label>
-                                                                                <select class="form-select" @onchange="TowingRateClicked">
+                                                                                <select class="form-select" value="@(towingRate?.Id ?? "0")" @onchange="TowingRateClicked">
                                                                                     <option value="0">Select a vehicle load</option>
                                                                                     @foreach (var item in towings)
                                                                                     {
@@ -356,7 +351,7 @@ else
 
                                                                             <div class="col-md-4 mb-3">
                                                                                 <label class="form-label">Impounding area</label>
-                                                                                <select class="form-select" @onchange="ImpoundingAreaClicked">
+                                                                                <select class="form-select" value="@(impoundingArea?.Id ?? "")" @onchange="ImpoundingAreaClicked">
                                                                                     <option value="">Select an area</option>
                                                                                     @foreach (var item in impoundingAreas)
                                                                                     {
@@ -368,7 +363,7 @@ else
                                                                     </div>
                                                                     <div class="modal-footer">
                                                                         <button type="button" class="btn btn-light" data-bs-dismiss="modal" @onclick=ClosePaymentSummary>Discard changes</button>
-                                                                        <button type="button" class="btn btn-primary" @onclick=@(()=>UpdatePaymentSummary())>Save changes</button>
+                                                                        <button type="button" class="btn btn-primary" @onclick="UpdatePaymentSummary">Save changes</button>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -378,6 +373,16 @@ else
                                                 </div>
                                             </div>
                                         </div>
+                                        @if (SelectVehicle && !PaymentSummaryPopup)
+                                        {
+                                            <div class="impound-note">
+                                                <span>@TicketImpound.Describe(Citation)</span>
+                                                @if (!Citation.IsSettled)
+                                                {
+                                                    <button type="button" class="btn btn-row" @onclick="ShowPaymentSummary">Change rates</button>
+                                                }
+                                            </div>
+                                        }
                                     </div>
                                 </DetailSection>
                                 <DetailSection Title="Officer" Summary="@(TicketSummary.Join(" ", Citation!.ApprehendingOfficer!.FirstName, Citation.ApprehendingOfficer.LastName))">

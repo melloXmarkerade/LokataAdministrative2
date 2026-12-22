@@ -11,7 +11,9 @@ namespace LokataAdministrative2.Pages.AdminPage
         string token = string.Empty;
         VehicleDto? opening;
         UserReceipt? receipt;
-        List<VehicleDto> vehicleList = new();
+        List<VehicleDto>? vehicleList;
+        bool vehiclesLoading = true;
+        string search = string.Empty;
         List<VehicleDto> filteredVehicles = new();
         List<ImpoundedAreaDto> impoundingAreas = new();
         private string ImpoundingAreaSelected { get; set; } = string.Empty;
@@ -21,20 +23,37 @@ namespace LokataAdministrative2.Pages.AdminPage
         protected override async Task OnInitializedAsync()
         {
             token = await tokenProvider.GetTokenAsync();
-            vehicleList = await vehicleImpoundedClient.GetAllRequest(token);
-            filteredVehicles = vehicleList;
+
+            try
+            {
+                vehicleList = await vehicleImpoundedClient.GetAllRequest(token);
+            }
+            catch (HttpRequestException)
+            {
+                vehicleList = null; // the table says the vehicles could not be loaded
+            }
+
+            vehiclesLoading = false;
+            UpdateFilteredVehicle(search);
+
+            if (vehicleList is null)
+                return;
+
+            StateHasChanged(); // show the vehicles now; the areas are only for the pop-up
             impoundingAreas = await impoundingClient.GetAllRequest(token);
         }
 
         void UpdateFilteredVehicle(string searchItem)
         {
-            if (string.IsNullOrEmpty(searchItem))
+            search = searchItem;
+
+            if (string.IsNullOrEmpty(searchItem) || vehicleList is null)
             {
-                filteredVehicles = vehicleList;
+                filteredVehicles = vehicleList ?? new();
             }
             else
             {
-                filteredVehicles = vehicleList!.Where(vehicle => vehicle.PlateNo!.Contains(searchItem, StringComparison.OrdinalIgnoreCase) || 
+                filteredVehicles = vehicleList.Where(vehicle => vehicle.PlateNo!.Contains(searchItem, StringComparison.OrdinalIgnoreCase) || 
                                                       vehicle.TctNo!.Contains(searchItem, StringComparison.OrdinalIgnoreCase) || 
                                                       vehicle.LicenseNo!.Contains(searchItem, StringComparison.OrdinalIgnoreCase)).ToList();
             }

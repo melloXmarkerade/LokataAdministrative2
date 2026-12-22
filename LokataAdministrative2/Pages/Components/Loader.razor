@@ -1,0 +1,14 @@
+@* A traffic light changing from green to yellow to red, centered in the space it is given.
+   The label is read out by screen readers, and shown when the person has animations turned off. *@
+<div class="loader" role="status">
+    <div class="loader-light" aria-hidden="true">
+        <span class="loader-red"></span>
+        <span class="loader-yellow"></span>
+        <span class="loader-green"></span>
+    </div>
+    <span class="loader-label">@Label</span>
+</div>
+
+@code {
+    [Parameter] public string Label { get; set; } = "Loading";
+}

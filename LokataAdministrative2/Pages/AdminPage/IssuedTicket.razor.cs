@@ -46,10 +46,12 @@ namespace LokataAdministrative2.Pages.AdminPage
         List<ImpoundedAreaDto> impoundingAreas = new();
         List<CitationDto> filteredTickets = new();
         List<CitationDto>? citationList;
+        bool ticketsLoading = true;
+        string search = string.Empty;
         StorageRateDto? storageRate;
         TowingRateDto? towingRate;
         ImpoundedAreaDto? impoundingArea;
-        PaymentSummaryDto? paymentSummary;
+        CitationDto? listedTicket;
         ViolationDto? violationTemp = new();
 
         // While editing, the address lives in the drop-downs until it is saved.
@@ -61,9 +63,22 @@ namespace LokataAdministrative2.Pages.AdminPage
             Citation?.VehicleDescription?.Color, Citation?.VehicleDescription?.Make, Citation?.VehicleDescription?.Model);
 
         private void ShowViolationPopup() => ViolationPopup = true;
-        private void ClosePaymentSummary() => PaymentSummaryPopup = false;
         private void CloseViewCitationPopup() => ViewCitationPopup = false;
         private void ViolationCloseDialog() => ViolationPopup = false;
+
+        private void ShowPaymentSummary()
+        {
+            storageRate = Citation!.PaymentSummary!.StorageRate;
+            towingRate = Citation.PaymentSummary.TowingRate;
+            impoundingArea = Citation.VehicleDescription!.Location;
+            PaymentSummaryPopup = true;
+        }
+
+        private void ClosePaymentSummary()
+        {
+            PaymentSummaryPopup = false;
+            SelectVehicle = TicketImpound.IsImpounded(Citation!); // unticks the box again when no rates were saved
+        }
 
         private void ClosePopup()
         {
@@ -74,8 +89,24 @@ namespace LokataAdministrative2.Pages.AdminPage
         protected override async Task OnInitializedAsync()
         {
             token = await tokenProvider.GetTokenAsync();
-            citationList = await citationClient.GetAllRequest(token);
-            filteredTickets = citationList;
+
+            try
+            {
+                citationList = await citationClient.GetAllRequest(token);
+            }
+            catch (HttpRequestException)
+            {
+                citationList = null; // the table says the tickets could not be loaded
+            }
+
+            ticketsLoading = false;
+            UpdateFilteredTicket(search);
+
+            if (citationList is null)
+                return;
+
+            StateHasChanged(); // show the tickets now; the lists below are only for the pop-ups
+
             Provinces = await provinceClient.GetAllRequest(token);
             Cities = await cityClient.GetAllRequest(token   );
             Categories = await violationCatClient.GetAllRequest(token);
@@ -86,11 +117,13 @@ namespace LokataAdministrative2.Pages.AdminPage
 
         void UpdateFilteredTicket(string searchItem)
         {
-            if (string.IsNullOrEmpty(searchItem))
-                filteredTickets = citationList!;
+            search = searchItem;
+
+            if (string.IsNullOrEmpty(searchItem) || citationList is null)
+                filteredTickets = citationList ?? new();
             else
             {
-                filteredTickets = citationList!.Where(ticket => ticket.TctNo!.Contains(searchItem, StringComparison.OrdinalIgnoreCase) || 
+                filteredTickets = citationList.Where(ticket => ticket.TctNo!.Contains(searchItem, StringComparison.OrdinalIgnoreCase) || 
                                                       ticket.LicenseNo!.Contains(searchItem, StringComparison.OrdinalIgnoreCase)).ToList();
             }
         }
@@ -142,14 +175,15 @@ namespace LokataAdministrative2.Pages.AdminPage
         {
             if (citation is not null)
             {
-                Citation = TicketSummary.FillMissingParts(citation);
-                SelectVehicle = citation!.ItemConfiscated!.Contains("Motor Vehicle");
-                SelectLicense = citation!.ItemConfiscated!.Contains("Driver's License");
+                listedTicket = citation;
+                Citation = TicketSummary.FillMissingParts(TicketImpound.Copy(citation));
+                SelectVehicle = TicketImpound.IsImpounded(Citation);
+                SelectLicense = Citation.ItemConfiscated!.Contains("Driver's License");
                 LicenseTypeChecked();
 
-                ProvinceSelectedOption = citation.Address!.Province!;
-                CitySelectedOption     = citation.Address!.City!;
-                BarangaySelectedOption = citation.Address!.Barangay!;
+                ProvinceSelectedOption = Citation.Address!.Province!;
+                CitySelectedOption     = Citation.Address!.City!;
+                BarangaySelectedOption = Citation.Address!.Barangay!;
 
                 Barangays = await barangayClient.GetRequestByCityId(CitySelectedOption, token);
                 Popup = true;                
@@ -158,17 +192,12 @@ namespace LokataAdministrative2.Pages.AdminPage
 
         private void SelectedVehicle(ChangeEventArgs e)
         {
-            if ((bool)e.Value!)
-            {
-                PaymentSummaryPopup = true;
-                Citation!.ItemConfiscated!.Add("Motor Vehicle");
-                Citation!.VehicleDescription!.IsImpounded = true;
-            }
+            SelectVehicle = (bool)e.Value!;
+
+            if (SelectVehicle)
+                ShowPaymentSummary();
             else
-            {
-                Citation!.ItemConfiscated!.Remove("Motor Vehicle");
-                Citation!.VehicleDescription!.IsImpounded = false;
-            }
+                TicketImpound.Release(Citation!);
         }
 
         private void SelectedLicense(ChangeEventArgs e)
@@ -214,28 +243,19 @@ namespace LokataAdministrative2.Pages.AdminPage
 
         private void StorageRateClicked(ChangeEventArgs storageEvent)
         {
-            if (storageEvent.Value!.ToString() == "0") 
-                return;
-
-            storageRate = storages.Find(s => s.Id == storageEvent.Value.ToString());
+            storageRate = storages.Find(s => s.Id == storageEvent.Value!.ToString());
             this.StateHasChanged();
         }
 
         private void TowingRateClicked(ChangeEventArgs towingEvent)
         {
-            if (towingEvent.Value!.ToString() == "0") 
-                return;
-
-            towingRate = towings.Find(t => t.Id == towingEvent.Value.ToString());
+            towingRate = towings.Find(t => t.Id == towingEvent.Value!.ToString());
             this.StateHasChanged();
         }
 
         private void ImpoundingAreaClicked(ChangeEventArgs impoundingEvent)
         {
-            if (impoundingEvent.Value!.ToString() == "0") 
-                return;
-
-            impoundingArea = impoundingAreas.Find(t => t.Id == impoundingEvent.Value.ToString());
+            impoundingArea = impoundingAreas.Find(t => t.Id == impoundingEvent.Value!.ToString());
             this.StateHasChanged();
         }
 
@@ -283,24 +303,31 @@ namespace LokataAdministrative2.Pages.AdminPage
             Violation = new();
         }
 
-        private void UpdatePaymentSummary()
+        private async Task UpdatePaymentSummary()
         {
-            //double totalViolations = 0;
-            //Citation!.Violations!.ForEach(v =>
-            //{
-            //    totalViolations += v.Fine;
-            //});
+            if (!TicketImpound.CanSave(storageRate, impoundingArea))
+            {
+                await Swal.FireAsync(new SweetAlertOptions
+                {
+                    Title = "Select a storage rate and an impounding area",
+                    Icon = SweetAlertIcon.Info
+                });
 
-            //paymentSummary = new()
-            //{
-            //    StorageRate = storageRate,
-            //    TowingRate = towingRate,
-            //    TotalViolationFees = totalViolations,
-            //    Date = DateTime.Now.ToShortDateString()
-            //};
+                return;
+            }
 
-            //PaymentSummaryPopup = false;
-            //paymentSummary = new();
+            TicketImpound.Impound(Citation!, storageRate!, towingRate, impoundingArea!);
+            PaymentSummaryPopup = false;
+        }
+
+        private void ReplaceListedTicket()
+        {
+            foreach (var list in new[] { citationList!, filteredTickets }.Distinct())
+            {
+                var index = list.IndexOf(listedTicket!);
+                if (index >= 0)
+                    list[index] = Citation!;
+            }
         }
 
         private async Task UpdateChanges()
@@ -336,6 +363,7 @@ namespace LokataAdministrative2.Pages.AdminPage
                 Icon = SweetAlertIcon.Success
             });
 
+            ReplaceListedTicket();
             Popup = false;
         }
     }

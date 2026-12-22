@@ -49,6 +49,7 @@ namespace LokataAdministrative2.Services.Tickets
             ticket.ApprehendingOfficer ??= new();
             ticket.Violations ??= new();
             ticket.ItemConfiscated ??= new();
+            ticket.PaymentSummary ??= new() { Date = DateTime.UtcNow };
             return ticket;
         }
     }
