@@ -727,29 +727,16 @@ a, .btn-link {
 }
 
 .loader-light {
-    position: relative;
     display: flex;
-    gap: 8px;
-    margin-bottom: 16px;
-    padding: 8px;
+    gap: 6px;
+    padding: 6px;
     background: var(--asphalt);
-    border-radius: 12px;
+    border-radius: 10px;
 }
 
-    /* The pole */
-    .loader-light::after {
-        content: "";
-        position: absolute;
-        top: 100%;
-        left: calc(50% - 3px);
-        width: 6px;
-        height: 16px;
-        background: #77777d;
-    }
-
     .loader-light span {
-        width: 20px;
-        height: 20px;
+        width: 14px;
+        height: 14px;
         overflow: hidden;
         background: #3a3a3e;
         border-radius: 50%;
