@@ -48,7 +48,9 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
             }
 
             TowingRate!.Fee = result;
-            await towingClient.PostRequest(TowingRate!, await tokenProvider.GetTokenAsync());
+            if (!await Swal.Saved(async () => await towingClient.PostRequest(TowingRate!, await tokenProvider.GetTokenAsync())))
+                return;
+
             Thread.Sleep(1000);
             await LoadRates();
 
@@ -75,7 +77,9 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
             }
 
             TowingRate!.Fee = result;
-            await towingClient.PutRequest(TowingRate!, await tokenProvider.GetTokenAsync());
+            if (!await Swal.Saved(async () => await towingClient.PutRequest(TowingRate!, await tokenProvider.GetTokenAsync())))
+                return;
+
 
             await Swal.FireAsync(new SweetAlertOptions
             {
@@ -99,7 +103,9 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
 
             if (delete.IsConfirmed)
             {
-                await towingClient.DeleteRequest(TowingRate!.Id!, await tokenProvider.GetTokenAsync());
+                if (!await Swal.Saved(async () => await towingClient.DeleteRequest(TowingRate!.Id!, await tokenProvider.GetTokenAsync())))
+                    return;
+
                 towingRates.Remove(TowingRate!);
                 ViewRatePopup = false;
             }

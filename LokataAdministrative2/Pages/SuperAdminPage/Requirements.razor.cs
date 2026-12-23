@@ -37,7 +37,9 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
 
         private async Task SaveRequirement()
         {
-            await requirementClient.PostRequest(Requirement!, await tokenProvider.GetTokenAsync());
+            if (!await Swal.Saved(async () => await requirementClient.PostRequest(Requirement!, await tokenProvider.GetTokenAsync())))
+                return;
+
             Thread.Sleep(1000);
             await LoadRequirements();
 
@@ -53,7 +55,9 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
 
         private async Task UpdateRequirement()
         {
-            await requirementClient.PutRequest(Requirement!, await tokenProvider.GetTokenAsync());
+            if (!await Swal.Saved(async () => await requirementClient.PutRequest(Requirement!, await tokenProvider.GetTokenAsync())))
+                return;
+
 
             await Swal.FireAsync(new SweetAlertOptions
             {
@@ -77,7 +81,9 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
 
             if (delete.IsConfirmed)
             {
-                await requirementClient.DeleteRequest(Requirement!.Id!, await tokenProvider.GetTokenAsync());
+                if (!await Swal.Saved(async () => await requirementClient.DeleteRequest(Requirement!.Id!, await tokenProvider.GetTokenAsync())))
+                    return;
+
                 RequirementList.Remove(Requirement!);
                 ViewRequirementPopup = false;
             }

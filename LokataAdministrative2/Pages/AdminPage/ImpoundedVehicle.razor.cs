@@ -160,7 +160,8 @@ namespace LokataAdministrative2.Pages.AdminPage
             if (string.IsNullOrEmpty(driver?.Email))
                 return;
 
-            await notificationClient.PostRequest(new NotificationDto { Email = driver.Email, Message = message }, token);
+            await Swal.Saved(() => notificationClient.PostRequest(new NotificationDto { Email = driver.Email, Message = message }, token),
+                "Saved, but the driver was not notified.");
         }
 
         private Task ShowNotSaved() => Swal.FireAsync(new SweetAlertOptions

@@ -23,19 +23,22 @@ namespace LokataAdministrative2.Services
         public async Task PostRequest(PaymentChannelDto dto, string token)
         {
             AuthenticateToken(token);
-            await paymentClient.PostAsJsonAsync("api/paymentchannel", dto);
+            var response = await paymentClient.PostAsJsonAsync("api/paymentchannel", dto);
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task PutRequest(PaymentChannelDto dto, string token)
         {
             AuthenticateToken(token);
-            await paymentClient.PutAsJsonAsync($"api/paymentchannel/{dto.Id}", dto);
+            var response = await paymentClient.PutAsJsonAsync($"api/paymentchannel/{dto.Id}", dto);
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task DeleteRequest(string id, string token)
         {
             AuthenticateToken(token);
-            await paymentClient.DeleteAsync($"api/paymentchannel/{id}");
+            var response = await paymentClient.DeleteAsync($"api/paymentchannel/{id}");
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task<PaymentChannelDto?> GetRequestById(string id, string token)

@@ -21,19 +21,22 @@ namespace LokataAdministrative2.Services.ViolationsClient
         public async Task PostRequest(ViolationDto dto, string token)
         {
             AuthenticateToken(token);
-            await violationClient.PostAsJsonAsync("api/violations", dto);
+            var response = await violationClient.PostAsJsonAsync("api/violations", dto);
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task PutRequest(ViolationDto dto, string token)
         {
             AuthenticateToken(token);
-            await violationClient.PutAsJsonAsync($"api/violations/{dto.Id}", dto);
+            var response = await violationClient.PutAsJsonAsync($"api/violations/{dto.Id}", dto);
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task DeleteRequest(string id, string token)
         {
             AuthenticateToken(token);
-            await violationClient.DeleteAsync($"api/violations/{id}");
+            var response = await violationClient.DeleteAsync($"api/violations/{id}");
+            response.EnsureSuccessStatusCode();
         }
 
         public Task<ViolationDto?> GetRequestById(string id, string token)

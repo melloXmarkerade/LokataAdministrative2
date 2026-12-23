@@ -48,7 +48,9 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
             }
 
             StorageRate!.Fee = result;
-            await storageClient.PostRequest(StorageRate!, await tokenProvider.GetTokenAsync());
+            if (!await Swal.Saved(async () => await storageClient.PostRequest(StorageRate!, await tokenProvider.GetTokenAsync())))
+                return;
+
             Thread.Sleep(1000);
             await LoadRates();
 
@@ -76,7 +78,9 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
             }
 
             StorageRate!.Fee = result;
-            await storageClient.PutRequest(StorageRate!, await tokenProvider.GetTokenAsync());
+            if (!await Swal.Saved(async () => await storageClient.PutRequest(StorageRate!, await tokenProvider.GetTokenAsync())))
+                return;
+
 
             await Swal.FireAsync(new SweetAlertOptions
             {
@@ -100,7 +104,9 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
 
             if (delete.IsConfirmed)
             {
-                await storageClient.DeleteRequest(StorageRate!.Id!, await tokenProvider.GetTokenAsync());
+                if (!await Swal.Saved(async () => await storageClient.DeleteRequest(StorageRate!.Id!, await tokenProvider.GetTokenAsync())))
+                    return;
+
                 storageRates.Remove(StorageRate!);
                 ViewRatePopup = false;
             }

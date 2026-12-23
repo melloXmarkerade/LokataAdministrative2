@@ -19,19 +19,22 @@ namespace LokataAdministrative2.Services
         public async Task PostRequest(StorageRateDto dto, string token)
         {
             AuthenticateToken(token);
-            await storageRateService.PostAsJsonAsync("api/storagerate", dto);
+            var response = await storageRateService.PostAsJsonAsync("api/storagerate", dto);
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task PutRequest(StorageRateDto dto, string token)
         {
             AuthenticateToken(token);
-            await storageRateService.PutAsJsonAsync($"api/storagerate/{dto.Id}", dto);
+            var response = await storageRateService.PutAsJsonAsync($"api/storagerate/{dto.Id}", dto);
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task DeleteRequest(string id, string token)
         {
             AuthenticateToken(token);
-            await storageRateService.DeleteAsync($"api/storagerate/{id}");
+            var response = await storageRateService.DeleteAsync($"api/storagerate/{id}");
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task<StorageRateDto?> GetRequestById(string id, string token)

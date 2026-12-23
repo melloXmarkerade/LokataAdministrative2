@@ -19,7 +19,8 @@ namespace LokataAdministrative2.Services
         public async Task PostRequest(CitationDto dto, string token)
         {
             AuthenticateToken(token);
-            await citationClient.PostAsJsonAsync("api/Citation", dto);
+            var response = await citationClient.PostAsJsonAsync("api/Citation", dto);
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task PutRequest(CitationDto dto, string token)
@@ -32,7 +33,8 @@ namespace LokataAdministrative2.Services
         public async Task DeleteRequest(string id, string token)
         {
             AuthenticateToken(token);
-            await citationClient.DeleteAsync($"api/Citation/{id}");
+            var response = await citationClient.DeleteAsync($"api/Citation/{id}");
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task<CitationDto?> GetRequestById(string id, string token)

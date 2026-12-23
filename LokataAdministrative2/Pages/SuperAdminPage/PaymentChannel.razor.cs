@@ -36,7 +36,9 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
 
         private async Task SaveChannel()
         {
-            await paymentClient.PostRequest(Channel!, await tokenProvider.GetTokenAsync());
+            if (!await Swal.Saved(async () => await paymentClient.PostRequest(Channel!, await tokenProvider.GetTokenAsync())))
+                return;
+
             Thread.Sleep(1000);
             await LoadChannels();
 
@@ -52,7 +54,9 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
 
         private async Task UpdateChannel()
         {
-            await paymentClient.PutRequest(Channel!, await tokenProvider.GetTokenAsync());
+            if (!await Swal.Saved(async () => await paymentClient.PutRequest(Channel!, await tokenProvider.GetTokenAsync())))
+                return;
+
 
             await Swal.FireAsync(new SweetAlertOptions
             {
@@ -76,7 +80,9 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
 
             if (delete.IsConfirmed)
             {
-                await paymentClient.DeleteRequest(Channel!.Id!, await tokenProvider.GetTokenAsync());
+                if (!await Swal.Saved(async () => await paymentClient.DeleteRequest(Channel!.Id!, await tokenProvider.GetTokenAsync())))
+                    return;
+
                 PaymentChannels.Remove(Channel!);
                 ViewChannelPopup = false;
             }

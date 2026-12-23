@@ -70,17 +70,19 @@ namespace LokataAdministrative2.Pages.UserPage
                 return;
             }
 
-            await notificationClient.PostRequest(new NotificationDto { Email = Requirement.Email, Message = InputText }, token);
+            var notified = await Swal.Saved(() => notificationClient.PostRequest(new NotificationDto { Email = Requirement.Email, Message = InputText }, token),
+                "Review saved, but the driver was not notified.");
 
             var index = Requirements.FindIndex(r => r.Id == Requirement.Id);
             if (index >= 0)
                 Requirements[index] = Requirement;
 
-            await Swal.FireAsync(new SweetAlertOptions
-            {
-                Title = "Review sent",
-                Icon = SweetAlertIcon.Success
-            });
+            if (notified)
+                await Swal.FireAsync(new SweetAlertOptions
+                {
+                    Title = "Review sent",
+                    Icon = SweetAlertIcon.Success
+                });
 
             ReqPopup = false;
         }

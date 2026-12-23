@@ -35,7 +35,7 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
 
         private async Task SaveArea()
         {
-            if (!await Saved(token => impoundingClient.PostRequest(Area!, token)))
+            if (!await Swal.Saved(async () => await impoundingClient.PostRequest(Area!, await tokenProvider.GetTokenAsync())))
                 return;
 
             await LoadAreas();
@@ -52,7 +52,7 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
 
         private async Task UpdateArea()
         {
-            if (!await Saved(token => impoundingClient.PutRequest(Area!, token)))
+            if (!await Swal.Saved(async () => await impoundingClient.PutRequest(Area!, await tokenProvider.GetTokenAsync())))
                 return;
 
             await Swal.FireAsync(new SweetAlertOptions
@@ -77,30 +77,11 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
 
             if (delete.IsConfirmed)
             {
-                if (!await Saved(token => impoundingClient.DeleteRequest(Area!.Id!, token)))
+                if (!await Swal.Saved(async () => await impoundingClient.DeleteRequest(Area!.Id!, await tokenProvider.GetTokenAsync())))
                     return;
 
                 ImpoundAreas.Remove(Area!);
                 ViewAreaPopup = false;
-            }
-        }
-
-        private async Task<bool> Saved(Func<string, Task> change)
-        {
-            try
-            {
-                await change(await tokenProvider.GetTokenAsync());
-                return true;
-            }
-            catch (HttpRequestException)
-            {
-                await Swal.FireAsync(new SweetAlertOptions
-                {
-                    Title = "Not saved. Please sign in again and retry.",
-                    Icon = SweetAlertIcon.Error
-                });
-
-                return false;
             }
         }
 

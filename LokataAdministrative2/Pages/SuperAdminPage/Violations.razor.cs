@@ -74,7 +74,9 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
         {
             //validate the violation Category if existed not add to db, if not add to category
 
-            await violationClient.PostRequest(Violation!, await tokenProvider.GetTokenAsync());
+            if (!await Swal.Saved(async () => await violationClient.PostRequest(Violation!, await tokenProvider.GetTokenAsync())))
+                return;
+
             Thread.Sleep(1000);
             await LoadViolations();
 
@@ -90,7 +92,9 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
 
         private async Task UpdateViolation()
         {
-            await violationClient.PutRequest(Violation!, await tokenProvider.GetTokenAsync());
+            if (!await Swal.Saved(async () => await violationClient.PutRequest(Violation!, await tokenProvider.GetTokenAsync())))
+                return;
+
 
             await Swal.FireAsync(new SweetAlertOptions
             {
@@ -113,7 +117,9 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
 
             if (delete.IsConfirmed)
             {
-                await violationClient.DeleteRequest(Violation!.Id!, await tokenProvider.GetTokenAsync());
+                if (!await Swal.Saved(async () => await violationClient.DeleteRequest(Violation!.Id!, await tokenProvider.GetTokenAsync())))
+                    return;
+
                 ViolationList.Remove(Violation!);
                 ViewViolationPopup = false;
             }

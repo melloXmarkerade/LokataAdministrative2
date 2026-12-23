@@ -25,7 +25,8 @@ namespace LokataAdministrative2.Services.AdminClient
         public async Task PostRequest(AdminDto dto, string token)
         {
             AuthenticateToken(token);
-            await adminClient.PostAsJsonAsync("api/admin", dto);
+            var response = await adminClient.PostAsJsonAsync("api/admin", dto);
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task PutRequest(AdminDto dto, string token)

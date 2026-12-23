@@ -159,7 +159,9 @@ namespace LokataAdministrative2.Pages.AdminPage
             if(delete.IsConfirmed)
             {
                 var citation = filteredTickets.Find(e => e.Id == id);
-                await citationClient.DeleteRequest(id, token);
+                if (!await Swal.Saved(() => citationClient.DeleteRequest(id, token)))
+                    return;
+
                 filteredTickets.Remove(citation!);
             }
         }

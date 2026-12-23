@@ -37,7 +37,8 @@ namespace LokataAdministrative2.Services
         public async Task PostRequest(NotificationDto dto, string token)
         {
             AuthenticateToken(token);
-            await notificationClient.PostAsJsonAsync("api/notifications", dto);
+            var response = await notificationClient.PostAsJsonAsync("api/notifications", dto);
+            response.EnsureSuccessStatusCode();
         }
 
         public Task PutRequest(NotificationDto dto, string token)

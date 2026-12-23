@@ -26,7 +26,8 @@ namespace LokataAdministrative2.Services.AdminClient
         public async Task PostRequest(UserReceipt dto, string token)
         {
             AuthenticateToken(token);
-            await userReceipts.PostAsJsonAsync("api/usersubmission/receipts", dto);
+            var response = await userReceipts.PostAsJsonAsync("api/usersubmission/receipts", dto);
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task PutRequest(UserReceipt dto, string token)
@@ -39,7 +40,8 @@ namespace LokataAdministrative2.Services.AdminClient
         public async Task DeleteRequest(string id, string token)
         {
             AuthenticateToken(token);
-            await userReceipts.DeleteAsync($"api/usersubmission/receipts/{id}");
+            var response = await userReceipts.DeleteAsync($"api/usersubmission/receipts/{id}");
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task<UserReceipt?> GetRequestById(string id, string token)

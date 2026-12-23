@@ -20,7 +20,8 @@ namespace LokataAdministrative2.Services
         public async Task PostRequest(VehicleDto dto, string token)
         {
             AuthenticateToken(token);
-            await vehicleClient.PostAsJsonAsync("api/Vehicle", dto);
+            var response = await vehicleClient.PostAsJsonAsync("api/Vehicle", dto);
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task PutRequest(VehicleDto dto, string token)
@@ -33,7 +34,8 @@ namespace LokataAdministrative2.Services
         public async Task DeleteRequest(string id, string token)
         {
             AuthenticateToken(token);
-            await vehicleClient.DeleteAsync($"api/Vehicle/{id}");
+            var response = await vehicleClient.DeleteAsync($"api/Vehicle/{id}");
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task<VehicleDto?> GetRequestById(string id, string token)

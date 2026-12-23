@@ -20,19 +20,22 @@ namespace LokataAdministrative2.Services
         public async Task PostRequest(TowingRateDto dto, string token)
         {
             AuthenticateToken(token);
-            await towingRateService.PostAsJsonAsync("api/towingrate", dto);
+            var response = await towingRateService.PostAsJsonAsync("api/towingrate", dto);
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task PutRequest(TowingRateDto dto, string token)
         {
             AuthenticateToken(token);
-            await towingRateService.PutAsJsonAsync($"api/towingrate/{dto.Id}", dto);
+            var response = await towingRateService.PutAsJsonAsync($"api/towingrate/{dto.Id}", dto);
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task DeleteRequest(string id, string token)
         {
             AuthenticateToken(token);
-            await towingRateService.DeleteAsync($"api/towingrate/{id}");
+            var response = await towingRateService.DeleteAsync($"api/towingrate/{id}");
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task<TowingRateDto?> GetRequestById(string id, string token)

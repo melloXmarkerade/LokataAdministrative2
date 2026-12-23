@@ -23,19 +23,22 @@ namespace LokataAdministrative2.Services
         public async Task PostRequest(Requirement dto, string token)
         {
             AuthenticateToken(token);
-            await requirementClient.PostAsJsonAsync("api/requirement", dto);
+            var response = await requirementClient.PostAsJsonAsync("api/requirement", dto);
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task PutRequest(Requirement dto, string token)
         {
             AuthenticateToken(token);
-            await requirementClient.PutAsJsonAsync($"api/requirement/{dto.Id}", dto);
+            var response = await requirementClient.PutAsJsonAsync($"api/requirement/{dto.Id}", dto);
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task DeleteRequest(string id, string token)
         {
             AuthenticateToken(token);
-            await requirementClient.DeleteAsync($"api/requirement/{id}");
+            var response = await requirementClient.DeleteAsync($"api/requirement/{id}");
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task<Requirement?> GetRequestById(string id, string token)

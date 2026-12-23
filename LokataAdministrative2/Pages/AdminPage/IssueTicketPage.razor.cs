@@ -1,5 +1,6 @@
 ﻿using CurrieTechnologies.Razor.SweetAlert2;
 using LokataAdministrative2.Enums;
+using LokataAdministrative2.Services;
 using LokataAdministrative2.Models;
 using LokataAdministrative2.Models.Citation;
 using LokataAdministrative2.Services.Tickets;
@@ -112,7 +113,9 @@ namespace LokataAdministrative2.Pages.AdminPage
             CheckPaymentSummary();
             MapCitationData();
 
-            await citationClient.PostRequest(citation, token);
+            if (!await Swal.Saved(() => citationClient.PostRequest(citation, token)))
+                return;
+
             await Swal.FireAsync(new SweetAlertOptions
             {
                 Title = "Ticket recorded",
