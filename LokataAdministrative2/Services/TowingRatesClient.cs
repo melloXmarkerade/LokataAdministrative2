@@ -50,7 +50,7 @@ namespace LokataAdministrative2.Services
             var response = await towingRateService.GetAsync("api/towingrate");
             if (!response.IsSuccessStatusCode) return null;
 
-            return response.Content.ReadFromJsonAsync<List<TowingRateDto>>().Result!;
+            return (await response.Content.ReadFromJsonAsync<List<TowingRateDto>>())!;
         }
     }
 }

@@ -10,6 +10,8 @@
     <link href="css/app.css" rel="stylesheet" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link href="LokataAdministrative2.styles.css" rel="stylesheet" />
+    <link rel="preload" id="webassembly" />
+    <script type="importmap"></script>
 </head>
 
 <body>
@@ -25,7 +27,7 @@
         <a href="" class="reload">Reload</a>
         <a class="dismiss">Dismiss</a>
     </div>
-    <script src="_framework/blazor.webassembly.js"></script>
+    <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
     <script src="_content/CurrieTechnologies.Razor.SweetAlert2/sweetAlert2.min.js"></script>
 </body>
 

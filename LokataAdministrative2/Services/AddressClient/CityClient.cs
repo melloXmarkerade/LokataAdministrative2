@@ -37,7 +37,7 @@ namespace LokataAdministrative2.Services
             if (!response.IsSuccessStatusCode)
                 return null;
 
-            return response.Content.ReadFromJsonAsync<List<CityDto>>().Result!;
+            return (await response.Content.ReadFromJsonAsync<List<CityDto>>())!;
         }
 
         public Task<CityDto?> GetRequestById(string id, string token)
@@ -52,7 +52,7 @@ namespace LokataAdministrative2.Services
             if (!response.IsSuccessStatusCode)
                 return null;
 
-            return response.Content.ReadFromJsonAsync<List<CityDto>>().Result!;
+            return (await response.Content.ReadFromJsonAsync<List<CityDto>>())!;
         }
 
         public Task PostRequest(CityDto dto, string token)

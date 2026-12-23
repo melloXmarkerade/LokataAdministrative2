@@ -45,7 +45,7 @@ namespace LokataAdministrative2.Services
             if (!response.IsSuccessStatusCode)
                 return null;
 
-            return response.Content.ReadFromJsonAsync<List<BarangayDto>>().Result!;
+            return (await response.Content.ReadFromJsonAsync<List<BarangayDto>>())!;
         }
 
         public Task<List<BarangayDto>?> GetAllRequest(string token)

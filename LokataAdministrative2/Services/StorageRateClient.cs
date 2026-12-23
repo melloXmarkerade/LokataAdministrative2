@@ -49,7 +49,7 @@ namespace LokataAdministrative2.Services
             var response = await storageRateService.GetAsync("api/storagerate");
             if (!response.IsSuccessStatusCode) return null;
 
-            return response.Content.ReadFromJsonAsync<List<StorageRateDto>>().Result!;
+            return (await response.Content.ReadFromJsonAsync<List<StorageRateDto>>())!;
         }
     }
 }

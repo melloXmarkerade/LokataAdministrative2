@@ -43,7 +43,7 @@ namespace LokataAdministrative2.Services.ViolationsClient
             if (!response.IsSuccessStatusCode)
                 return null;
 
-            return response.Content.ReadFromJsonAsync<List<ViolationFeeDto>>().Result!;
+            return (await response.Content.ReadFromJsonAsync<List<ViolationFeeDto>>())!;
         }
 
         public Task<List<ViolationFeeDto>?> GetAllRequest(string token)
