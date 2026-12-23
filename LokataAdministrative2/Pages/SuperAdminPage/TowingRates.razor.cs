@@ -80,6 +80,7 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
             if (!await Swal.Saved(async () => await towingClient.PutRequest(TowingRate!, await tokenProvider.GetTokenAsync())))
                 return;
 
+            towingRates.ReplaceRow(TowingRate!);
 
             await Swal.FireAsync(new SweetAlertOptions
             {
@@ -106,14 +107,14 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
                 if (!await Swal.Saved(async () => await towingClient.DeleteRequest(TowingRate!.Id!, await tokenProvider.GetTokenAsync())))
                     return;
 
-                towingRates.Remove(TowingRate!);
+                towingRates.RemoveRow(TowingRate!);
                 ViewRatePopup = false;
             }
         }
 
         private void ViewTowingRate(TowingRateDto storage)
         {
-            TowingRate = storage;
+            TowingRate = Editing.Copy(storage);
             FeeToString = storage.Fee.ToString();
             ViewRatePopup = true;
         }

@@ -3,7 +3,6 @@ using CurrieTechnologies.Razor.SweetAlert2;
 using LokataAdministrative2.Services;
 using LokataAdministrative2.Services.AdminClient;
 using LokataAdministrative2.Services.ViolationsClient;
-using Microsoft.JSInterop;
 using NUnit.Framework;
 
 namespace LokataAdministrative2.Tests
@@ -68,22 +67,6 @@ namespace LokataAdministrative2.Tests
             var browser = new Browser();
             Assert.That(await new SweetAlertService(browser).Saved(() => throw new HttpRequestException(), "Not sent").WaitAsync(TimeSpan.FromSeconds(5)), Is.False);
             Assert.That(browser.Alerts.Single(), Does.Contain("Not sent"));
-        }
-
-        /// <summary>Records the pop-ups that would be shown, and closes them right away.</summary>
-        private class Browser : IJSRuntime
-        {
-            public List<string> Alerts { get; } = new();
-
-            public ValueTask<T> InvokeAsync<T>(string identifier, object?[]? args) => InvokeAsync<T>(identifier, CancellationToken.None, args);
-
-            public ValueTask<T> InvokeAsync<T>(string identifier, CancellationToken cancellationToken, object?[]? args)
-            {
-                Alerts.Add(string.Join(" ", (args ?? Array.Empty<object?>()).Select(a => System.Text.Json.JsonSerializer.Serialize(a))));
-                if (args is [Guid alert, ..])
-                    SweetAlertService.ReceiveFireResult(alert.ToString(), new SweetAlertResult());
-                return ValueTask.FromResult(default(T)!);
-            }
         }
     }
 }

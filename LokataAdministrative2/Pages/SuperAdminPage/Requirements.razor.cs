@@ -58,6 +58,7 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
             if (!await Swal.Saved(async () => await requirementClient.PutRequest(Requirement!, await tokenProvider.GetTokenAsync())))
                 return;
 
+            RequirementList.ReplaceRow(Requirement!);
 
             await Swal.FireAsync(new SweetAlertOptions
             {
@@ -84,14 +85,14 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
                 if (!await Swal.Saved(async () => await requirementClient.DeleteRequest(Requirement!.Id!, await tokenProvider.GetTokenAsync())))
                     return;
 
-                RequirementList.Remove(Requirement!);
+                RequirementList.RemoveRow(Requirement!);
                 ViewRequirementPopup = false;
             }
         }
 
         private void ViewRequirement(Requirement req)
         {
-            Requirement = req;
+            Requirement = Editing.Copy(req);
             ViewRequirementPopup = true;
         }
 

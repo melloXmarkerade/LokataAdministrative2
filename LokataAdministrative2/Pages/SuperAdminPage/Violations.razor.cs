@@ -95,6 +95,7 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
             if (!await Swal.Saved(async () => await violationClient.PutRequest(Violation!, await tokenProvider.GetTokenAsync())))
                 return;
 
+            ViolationList.ReplaceRow(Violation!);
 
             await Swal.FireAsync(new SweetAlertOptions
             {
@@ -120,14 +121,14 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
                 if (!await Swal.Saved(async () => await violationClient.DeleteRequest(Violation!.Id!, await tokenProvider.GetTokenAsync())))
                     return;
 
-                ViolationList.Remove(Violation!);
+                ViolationList.RemoveRow(Violation!);
                 ViewViolationPopup = false;
             }
         }
 
         private void ViewViolation(ViolationDto req)
         {
-            Violation = req;
+            Violation = Editing.Copy(req);
             FirstOffense = req.ViolationFees!.FirstOffense.ToString();
             SecondOffense = req.ViolationFees!.SecondOffense.ToString();
             ThirdOffense = req.ViolationFees!.ThirdOffense.ToString();

@@ -81,6 +81,7 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
             if (!await Swal.Saved(async () => await storageClient.PutRequest(StorageRate!, await tokenProvider.GetTokenAsync())))
                 return;
 
+            storageRates.ReplaceRow(StorageRate!);
 
             await Swal.FireAsync(new SweetAlertOptions
             {
@@ -107,14 +108,14 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
                 if (!await Swal.Saved(async () => await storageClient.DeleteRequest(StorageRate!.Id!, await tokenProvider.GetTokenAsync())))
                     return;
 
-                storageRates.Remove(StorageRate!);
+                storageRates.RemoveRow(StorageRate!);
                 ViewRatePopup = false;
             }
         }
 
         private void ViewStorageRate(StorageRateDto storage)
         {
-            StorageRate = storage;
+            StorageRate = Editing.Copy(storage);
             FeeToString = storage.Fee.ToString();
             ViewRatePopup = true;
         }

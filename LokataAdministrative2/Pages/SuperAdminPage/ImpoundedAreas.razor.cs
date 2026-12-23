@@ -55,6 +55,8 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
             if (!await Swal.Saved(async () => await impoundingClient.PutRequest(Area!, await tokenProvider.GetTokenAsync())))
                 return;
 
+            ImpoundAreas.ReplaceRow(Area!);
+
             await Swal.FireAsync(new SweetAlertOptions
             {
                 Title = "Changes saved",
@@ -80,14 +82,14 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
                 if (!await Swal.Saved(async () => await impoundingClient.DeleteRequest(Area!.Id!, await tokenProvider.GetTokenAsync())))
                     return;
 
-                ImpoundAreas.Remove(Area!);
+                ImpoundAreas.RemoveRow(Area!);
                 ViewAreaPopup = false;
             }
         }
 
         private void ViewArea(ImpoundedAreaDto area)
         {
-            Area = area;
+            Area = Editing.Copy(area);
             ViewAreaPopup = true;
         }
 

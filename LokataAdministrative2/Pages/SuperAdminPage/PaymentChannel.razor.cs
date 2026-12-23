@@ -57,6 +57,7 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
             if (!await Swal.Saved(async () => await paymentClient.PutRequest(Channel!, await tokenProvider.GetTokenAsync())))
                 return;
 
+            PaymentChannels.ReplaceRow(Channel!);
 
             await Swal.FireAsync(new SweetAlertOptions
             {
@@ -83,14 +84,14 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
                 if (!await Swal.Saved(async () => await paymentClient.DeleteRequest(Channel!.Id!, await tokenProvider.GetTokenAsync())))
                     return;
 
-                PaymentChannels.Remove(Channel!);
+                PaymentChannels.RemoveRow(Channel!);
                 ViewChannelPopup = false;
             }
         }
 
         private void ViewChannel(PaymentChannelDto req)
         {
-            Channel = req;
+            Channel = Editing.Copy(req);
             ViewChannelPopup = true;
         }
 
