@@ -1580,6 +1580,21 @@ body .swal2-styled:focus-visible {
         clip-path: inset(0 calc(100% - var(--blazor-load-percentage, 0%)) 0 0);
     }
 
+    /* Signing in has no percentage to show, so the line fills again and again */
+    .boot-lane-running::after {
+        animation: lane-fill 900ms ease-in-out infinite;
+    }
+
+@keyframes lane-fill {
+    from {
+        clip-path: inset(0 100% 0 0);
+    }
+
+    to {
+        clip-path: inset(0);
+    }
+}
+
 #blazor-error-ui {
     display: none;
     position: fixed;

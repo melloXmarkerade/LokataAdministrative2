@@ -4,31 +4,42 @@
 
 <PageTitle>Sign in - LOKATA</PageTitle>
 
-<div class="auth-page">
-    <EditForm Model="login" OnValidSubmit="SubmitCredentials" class="auth-form">
-        <DataAnnotationsValidator />
+@if (signingIn)
+{
+    @* The loading screen from index.html, with the lane line running *@
+    <div class="boot" role="status" aria-label="Signing in">
+        <span class="plate brand-plate">LOKATA</span>
+        <div class="boot-lane boot-lane-running"></div>
+    </div>
+}
+else
+{
+    <div class="auth-page">
+        <EditForm Model="login" OnValidSubmit="SubmitCredentials" class="auth-form">
+            <DataAnnotationsValidator />
 
-        <h1>Sign in</h1>
-        <p>Citation tickets and impounded vehicles</p>
+            <h1>Sign in</h1>
+            <p>Citation tickets and impounded vehicles</p>
 
-        <div class="mb-3">
-            <label class="form-label" for="username">Username</label>
-            <InputText id="username" class="form-control" type="text" autocomplete="username" @bind-Value="login.Username" />
-            <ValidationMessage For="@(() => login.Username)" />
-        </div>
+            <div class="mb-3">
+                <label class="form-label" for="username">Username</label>
+                <InputText id="username" class="form-control" type="text" autocomplete="username" @bind-Value="login.Username" />
+                <ValidationMessage For="@(() => login.Username)" />
+            </div>
 
-        <div class="mb-3">
-            <label class="form-label" for="password">Password</label>
-            <InputText id="password" class="form-control" type="password" autocomplete="current-password" @bind-Value="login.Password" />
-            <ValidationMessage For="@(() => login.Password)" />
-        </div>
+            <div class="mb-3">
+                <label class="form-label" for="password">Password</label>
+                <InputText id="password" class="form-control" type="password" autocomplete="current-password" @bind-Value="login.Password" />
+                <ValidationMessage For="@(() => login.Password)" />
+            </div>
 
-        <div class="d-grid">
-            <button type="submit" class="btn btn-primary">Sign in</button>
-        </div>
+            <div class="d-grid">
+                <button type="submit" class="btn btn-primary">Sign in</button>
+            </div>
 
-        <p class="auth-switch">No account yet? <button type="button" class="btn btn-link" @onclick="NavigateToSignUp">Sign up</button></p>
-    </EditForm>
+            <p class="auth-switch">No account yet? <button type="button" class="btn btn-link" @onclick="NavigateToSignUp">Sign up</button></p>
+        </EditForm>
 
-    <RoadPanel />
-</div>
+        <RoadPanel />
+    </div>
+}
