@@ -53,7 +53,7 @@ namespace LokataAdministrative2.Pages.Login
             }
 
             await tokenProvider.SetTokenAsync(result);
-            navigation.NavigateTo("/index");
+            navigation.NavigateTo("/dashboard");
         }
 
         // The message pop-up opens over the form, with what was typed still in it

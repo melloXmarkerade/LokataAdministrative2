@@ -30,12 +30,12 @@ namespace LokataAdministrative2.Tests
         [Test]
         public void Admins_get_reviews_but_not_settings()
             => Assert.That(LinksFor("Admin"), Is.EquivalentTo(new[]
-                { "index", "issuedticket", "impoundVehicle", "userrequirements", "userreceipts" }));
+                { "dashboard", "issuedticket", "impoundVehicle", "userrequirements", "userreceipts" }));
 
         [Test]
         public void Super_admins_get_settings_but_not_reviews()
             => Assert.That(LinksFor("SuperAdmin"), Is.EquivalentTo(new[]
-                { "index", "issuedticket", "impoundVehicle", "impoundedareas", "requirements", "paymentchannels",
+                { "dashboard", "issuedticket", "impoundVehicle", "impoundedareas", "requirements", "paymentchannels",
                   "storagerates", "towingrates", "violations", "pendingaccounts", "approvedaccounts" }));
 
         [Test]

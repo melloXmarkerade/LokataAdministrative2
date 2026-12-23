@@ -11,7 +11,7 @@ namespace LokataAdministrative2.Shared
         private const string Admin = "Admin";
         private const string SuperAdmin = "SuperAdmin";
 
-        public static readonly MenuItem Dashboard = new("Dashboard", "index", "grid", "", SuperAdmin, Admin);
+        public static readonly MenuItem Dashboard = new("Dashboard", "dashboard", "grid", "", SuperAdmin, Admin);
 
         public static readonly IReadOnlyList<MenuItem> All = new MenuItem[]
         {
