@@ -39,7 +39,8 @@ namespace LokataAdministrative2.Services.AdminClient
         public async Task DeleteRequest(string id, string token)
         {
             AuthenticateToken(token);
-            await adminClient.DeleteAsync($"api/admin/{id}");
+            var response = await adminClient.DeleteAsync($"api/admin/{id}");
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task<AdminDto?> GetRequestById(string id, string token)

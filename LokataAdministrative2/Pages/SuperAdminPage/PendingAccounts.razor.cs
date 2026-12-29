@@ -61,6 +61,51 @@ namespace LokataAdministrative2.Pages.SuperAdminPage
             }
         }
 
+        /// <summary>The API has no "declined" state, so declining deletes the sign-up.</summary>
+        private async Task DeclineAccount()
+        {
+            var account = Account;
+            var decline = await Swal.FireAsync(new SweetAlertOptions
+            {
+                Icon = SweetAlertIcon.Warning,
+                Title = "Decline this account?",
+                Text = "This permanently deletes their sign-up. They would have to sign up again.",
+                ShowDenyButton = true,
+                ConfirmButtonText = "Decline",
+                DenyButtonText = "Cancel"
+            });
+
+            if (!decline.IsConfirmed)
+                return;
+
+            try
+            {
+                await adminClient.DeleteRequest(account.Id!, await tokenProvider.GetTokenAsync());
+            }
+            catch (HttpRequestException)
+            {
+                await Swal.FireAsync(new SweetAlertOptions
+                {
+                    Title = "Not declined. Please sign in again and retry.",
+                    Icon = SweetAlertIcon.Error
+                });
+
+                return;
+            }
+
+            // The API answers before it has finished deleting, so don't load the list again yet.
+            Accounts.Remove(account);
+            FilteredAccounts.Remove(account);
+            AccountCloseDialog();
+            StateHasChanged();
+
+            await Swal.FireAsync(new SweetAlertOptions
+            {
+                Title = "Account declined",
+                Icon = SweetAlertIcon.Success
+            });
+        }
+
         void UpdateFilteredPending(string searchItem)
         {
             if (string.IsNullOrEmpty(searchItem))
